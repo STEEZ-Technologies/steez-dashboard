@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { IconSwap, IconSwapItem } from "@/components/ui/icon-swap";
 
 // --- TYPE DEFINITIONS ---
 
@@ -58,11 +59,11 @@ export const SignInPage: React.FC<SignInPageProps> = ({
     <div className="flex min-h-screen w-full items-center justify-center p-5 sm:p-6">
       <div className={`w-full max-w-lg ${panelClassName ?? ""}`}>
         <div className="flex flex-col gap-6">
-          {logo && <div className="animate-element animate-delay-100">{logo}</div>}
-          <h1 className="animate-element animate-delay-100 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+          {logo && <div className="animate-text-blur animate-delay-100">{logo}</div>}
+          <h1 className="animate-text-blur animate-delay-100 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
             {title}
           </h1>
-          <p className="animate-element animate-delay-200 text-sm leading-relaxed text-muted-foreground">
+          <p className="animate-text-blur animate-delay-200 text-sm leading-relaxed text-muted-foreground">
             {description}
           </p>
 
@@ -100,13 +101,19 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     className="absolute inset-y-0 right-3 flex items-center"
                   >
-                    {showPassword ? (
-                      <EyeOff className="h-5 w-5 text-muted-foreground transition-colors hover:text-foreground" />
-                    ) : (
-                      <Eye className="h-5 w-5 text-muted-foreground transition-colors hover:text-foreground" />
-                    )}
+                    <span className="relative size-5">
+                      <IconSwap>
+                        <IconSwapItem
+                          key={showPassword ? "hidden" : "visible"}
+                          className="absolute inset-0 grid place-items-center text-muted-foreground transition-colors hover:text-foreground"
+                        >
+                          {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                        </IconSwapItem>
+                      </IconSwap>
+                    </span>
                   </button>
                 </div>
               </GlassInputWrapper>

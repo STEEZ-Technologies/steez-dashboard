@@ -191,8 +191,8 @@ export const zh: Dictionary = {
     errSlugTaken: "已有其他活动使用该短代码",
   },
   manual: {
-    title: "后台使用手册",
-    subtitle: "如何保持网站内容最新：每个页面的用途与操作步骤。",
+    title: "帮助",
+    subtitle: "选择主题查看操作步骤。",
     contents: "目录",
     pageHelp: "本页帮助",
     openManual: "打开完整手册",

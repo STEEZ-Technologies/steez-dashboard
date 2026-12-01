@@ -11,6 +11,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Suspense } from "react";
+import { ViewTransition } from "react";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { Breadcrumbs } from "@/components/shell/breadcrumbs";
 import { CommandPalette } from "@/components/shell/command-palette";
@@ -92,7 +93,9 @@ export default async function DashboardLayout({
         </header>
         {user.actingAs && <ActingBanner tenantName={tenant.name} />}
         <main className="min-w-0 flex-1 p-4 md:p-8">
-          <div className="mx-auto w-full min-w-0 max-w-[1600px]">{children}</div>
+          <ViewTransition default="none" update="dashboard-route">
+            <div className="mx-auto w-full min-w-0 max-w-[1600px]">{children}</div>
+          </ViewTransition>
         </main>
         <Suspense>
           <FlashToast />

@@ -173,7 +173,7 @@ export default async function OverviewPage({
             { href: "/products", title: locale === "zh" ? "更新产品" : "Update products", icon: Package },
             { href: "/leads", title: locale === "zh" ? "查看询盘" : "Read enquiries", icon: Inbox },
           ].map(({ href, title, icon: Icon }) => (
-            <Link key={href} href={href} className="flex items-center gap-3 rounded-xl border bg-card p-4 font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">
+            <Link key={href} href={href} className="animate-card-enter flex items-center gap-3 rounded-xl border bg-card p-4 font-medium transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-muted hover:shadow-md active:translate-y-0 active:scale-[0.99] motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-primary">
               <Icon className="size-5 shrink-0 text-primary" aria-hidden />
               <span className="flex-1">{title}</span>
               <ArrowRight className="size-4 shrink-0" aria-hidden />

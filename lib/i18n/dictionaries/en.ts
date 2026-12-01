@@ -195,8 +195,8 @@ export const en = {
     errSlugTaken: "Another event already uses that short code",
   },
   manual: {
-    title: "Dashboard manual",
-    subtitle: "How to keep your website up to date: what each page is for, step by step.",
+    title: "Help",
+    subtitle: "Choose a topic to see the steps.",
     contents: "Contents",
     pageHelp: "Help for this page",
     openManual: "Open the full manual",
