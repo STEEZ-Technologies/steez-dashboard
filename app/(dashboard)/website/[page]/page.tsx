@@ -7,6 +7,7 @@ import { getLocale } from "@/lib/i18n";
 import { websitePage } from "./content";
 import { SectionEditor } from "./section-editor";
 import { PageHistory } from "./page-history";
+import { WebsiteSyncPanel } from "../sync-panel";
 
 const languages = { en: "English", zh: "中文", es: "Español" };
 
@@ -17,15 +18,20 @@ export default async function WebsiteEditor({ params, searchParams }: {
   const [{ page }, query, locale] = await Promise.all([params, searchParams, getLocale()]);
   const zh = locale === "zh";
   const language = query.lang ?? locale;
-  const { definition, where } = await websitePage(page, language);
+  const { definition, where, actor } = await websitePage(page, language);
   const viewingHistory = query.history === "all" || query.history === "removed";
-  const [rows, media, revisions] = await Promise.all([
+  const [rows, media, revisions, syncTenant, dashboardEdit] = await Promise.all([
     prisma.websiteCopy.findMany({ where, orderBy: { position: "asc" } }),
     prisma.websiteMedia.findMany({ where, select: { id:true, section:true, kind:true, label:true, url:true, version:true }, orderBy: [{section:"asc"},{label:"asc"},{id:"asc"}] }),
     viewingHistory ? prisma.websiteCopyRevision.findMany({
       where, orderBy: [{ createdAt: "desc" }, { version: "desc" }, { position: "asc" }],
       select: { id: true, position: true, version: true, before: true, after: true, action: true, userEmail: true, createdAt: true },
     }) : [],
+    prisma.tenant.findUniqueOrThrow({
+      where: { id: where.tenantId },
+      select: { deployHookUrl: true, websiteCopySyncedAt: true, websiteCopyDeployedAt: true, websiteCopyConflictCount: true, websiteCopyUnmappedCount: true },
+    }),
+    prisma.websiteCopyRevision.aggregate({ where: { tenantId: where.tenantId, action: { not: "siteSync" } }, _max: { createdAt: true } }),
   ]);
   const url = `https://kawada.steez.digital/${language}/${page === "home" ? "" : page + "/"}`;
   const sectionView = query.view === "sections";
@@ -52,6 +58,11 @@ export default async function WebsiteEditor({ params, searchParams }: {
     selected: query.selected === undefined ? undefined : Number(query.selected) };
   return (
     <section className="mx-auto w-full min-w-0 space-y-5">
+      <WebsiteSyncPanel zh={zh} canSync={actor.role === "OWNER"} configured={Boolean(syncTenant.deployHookUrl)}
+        deployedAt={syncTenant.websiteCopyDeployedAt?.toISOString() ?? null}
+        syncedAt={syncTenant.websiteCopySyncedAt?.toISOString() ?? null}
+        dashboardEditedAt={dashboardEdit._max.createdAt?.toISOString() ?? null}
+        conflictCount={syncTenant.websiteCopyConflictCount} unmappedCount={syncTenant.websiteCopyUnmappedCount}/>
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold">{definition[zh ? 2 : 1]}</h1>
         <p className="text-sm text-muted-foreground">{zh ? "选择要编辑的语言。更改将保存到工作区。" : "Choose the language to edit. Changes are saved to the workspace."}</p>

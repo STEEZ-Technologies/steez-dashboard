@@ -21,6 +21,11 @@ model Tenant {
   // one on demand (see lib/publish.ts). Null until the owner pastes it in.
   deployHookUrl   String?
   lastPublishedAt DateTime?
+  websiteCopySyncedAt DateTime?
+  websiteCopyDeployedAt DateTime?
+  websiteCopyConflictCount Int @default(0)
+  websiteCopyUnmappedCount Int @default(0)
+  websiteCopyBaseline Json?
 
   // Where a new website enquiry is emailed — comma-separated, set by the
   // owner in Settings (e.g. "info@komibright.com"). Null falls back to the

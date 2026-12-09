@@ -77,3 +77,12 @@ public site can point its live-data fetch (`lib/liveData.ts`) and tracking
 calls (`lib/tracking.ts`) at this URL instead of `localhost:3002`. Not done as
 part of this deploy — a deliberate follow-up once the dashboard's proven
 stable in production.
+
+## Kawada website copy sync
+
+Set `KAWADA_COPY_SYNC_SECRET` in both dashboard and Kawada build environments
+to the same private value. Keep it server-side. Kawada fetches dashboard copy
+before each build, sends its generated page text back after export, and ships
+the merged copy snapshot with the static site. The Dashboard Website editor's
+**Sync now** button queues the configured site build hook. Deploy the schema
+migration before enabling the site build integration.
