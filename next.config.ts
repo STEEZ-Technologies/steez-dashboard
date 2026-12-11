@@ -54,7 +54,22 @@ const CSP = [
   // ws: is the Turbopack HMR socket — dev only.
   // *.sentry.io is Sentry's error-reporting ingest endpoint.
   `connect-src 'self' blob: https://*.sentry.io ${MODEL_HOSTS}${isDev ? " ws: http://localhost:*" : ""}`,
+  "frame-src 'self' https://kawada.steez.digital",
   "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
+const KAWADA_LIVE_CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: https:",
+  "font-src 'self' data:",
+  `connect-src 'self' blob: https://kawada.steez.digital https://*.sentry.io${isDev ? " ws: http://localhost:*" : ""}`,
+  "frame-ancestors 'self'",
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
@@ -69,7 +84,13 @@ const SECURITY_HEADERS = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
 
+const KAWADA_FRAME_HEADERS = [
+  { key: "Content-Security-Policy", value: KAWADA_LIVE_CSP },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+];
+
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   turbopack: {
     root: path.resolve(__dirname),
   },
@@ -80,7 +101,11 @@ const nextConfig: NextConfig = {
   // geoip-lite: reads a bundled binary MaxMind DB from disk at runtime.
   serverExternalPackages: ["ali-oss", "geoip-lite"],
   async headers() {
-    return [{ source: "/(.*)", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/(.*)", headers: SECURITY_HEADERS },
+      { source: "/:lang(en|zh|es)/:path*", headers: KAWADA_FRAME_HEADERS },
+      { source: "/api/kawada-live/:path*", headers: KAWADA_FRAME_HEADERS },
+    ];
   },
 };
 

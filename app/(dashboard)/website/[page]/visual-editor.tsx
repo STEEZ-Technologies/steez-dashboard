@@ -15,24 +15,25 @@ import { MediaForm, type MediaItem } from "./section-media";
 
 type Props = {
   page: string; language: string; zh: boolean; rows: WebsiteCopyRow[]; media: MediaItem[];
-  assetIds: string[]; selected?: number;
+  assetIds: string[]; selected?: number; initialHtml?: string;
 };
 
 // These preview blocks rely on animations or interactive controls on the live site.
 // A single editor section can cover more than one preview block.
 const animatedBlocks: Record<string, [section: number, selector: string][]> = {
   home: [
-    [4, 'section[aria-labelledby="range-grid-heading"], section:has([data-copy="6"])'],
+    [4, 'section[aria-labelledby="range-grid-heading"]'],
+    [6, 'section:has([data-copy="6"])'],
     [12, "#whats-inside"],
-    [39, 'section[aria-labelledby="absorb-heading"]'],
-    [42, "#oem"],
-    [57, "#home-innovation"],
-    [79, 'section[aria-labelledby="partners-heading"], #testimonials'],
+    [48, 'section[aria-labelledby="absorb-heading"]'],
+    [51, "#oem"],
+    [66, "#home-innovation"],
+    [88, 'section[aria-labelledby="partners-heading"], #testimonials'],
   ],
   "about-us": [[12, "#plants"], [48, "section.history"]],
   products: [[0, 'div[class*="CatalogueTransitionPreview_stage"]']],
-  "oem-odm": [[4, "#ways-to-begin"], [17, "#walkthrough"], [157, "#faq"]],
-  innovation: [[84, "#factory"]],
+  "oem-odm": [[4, "#ways-to-begin"], [17, "#walkthrough"], [155, "#faq"]],
+  innovation: [[78, "#factory"]],
   catalogue: [[5, 'section[class*="CatalogueReader_reader"]']],
 };
 
@@ -53,6 +54,7 @@ const editorStyle = `
   [data-media-editable]:focus-visible {outline:2px dashed #9351ba;outline-offset:3px}
   [contenteditable="plaintext-only"] {outline:2px solid #703099;outline-offset:3px;white-space:pre-wrap}
   main [style*="opacity:0"][style*="translateY"] {opacity:1!important;transform:none!important}
+  main #range-grid-heading, main #range-grid-heading + div {opacity:1!important;pointer-events:auto!important}
   main section:has(> .sticky.h-svh), main section:has(> .pad-stage) {height:auto!important;min-height:0!important;margin-top:0!important}
   main section > .sticky.h-svh, main section > .pad-stage {position:relative!important;top:auto!important}
   .about-page #plants {height:auto}
@@ -73,14 +75,14 @@ const editorStyle = `
   *,*::before,*::after {animation-delay:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important}
 `;
 
-export function VisualEditor({page, language, rows, media, assetIds, selected, zh}: Props) {
+export function VisualEditor({page, language, rows, media, assetIds, selected, zh, initialHtml}: Props) {
   const router = useRouter();
   const sections = kawadaSections[page];
   const [section, setSection] = useState<number | undefined>(undefined);
   const [sectionHidden, setSectionHidden] = useState(false);
   const [phone, setPhone] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
-  const [html, setHtml] = useState("");
+  const [html, setHtml] = useState(initialHtml ?? "");
   const [error, setError] = useState(false);
   const [loaded, setLoaded] = useState(0);
   const [active, setActive] = useState<WebsiteCopyRow | null>(null);
@@ -112,6 +114,7 @@ export function VisualEditor({page, language, rows, media, assetIds, selected, z
   }
 
   useEffect(() => {
+    if (initialHtml) return;
     const controller = new AbortController();
     fetch(`/kawada-preview/${page}-${language}.txt`, {signal: controller.signal})
       .then(async response => {
@@ -120,7 +123,7 @@ export function VisualEditor({page, language, rows, media, assetIds, selected, z
       })
       .catch(() => { if (!controller.signal.aborted) setError(true); });
     return () => controller.abort();
-  }, [page, language]);
+  }, [page, language, initialHtml]);
 
   // Eager photos can finish long after the markup is ready for editing.
   useEffect(() => {
@@ -170,7 +173,7 @@ export function VisualEditor({page, language, rows, media, assetIds, selected, z
     });
     const current = new Map(rows.map(row => [row.position, row]));
     function display(nodes: HTMLElement[], value: string) {
-      const banner = page === "home" && nodes[0].dataset.copy === "90";
+      const banner = page === "home" && nodes[0].dataset.copy === "1";
       const original = nodes.map(node => node.dataset.original).join(banner && language !== "zh" ? " " : "")
         .replace(/\s+/g, " ").trim();
       if (banner) nodes[0].closest("#hero-heading")?.toggleAttribute("data-heading-overridden", original !== value);

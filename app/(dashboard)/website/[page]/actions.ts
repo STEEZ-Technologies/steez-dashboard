@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import copyBaseline from "@/lib/kawada-copy-baseline.json";
 import { logAudit } from "@/lib/audit";
 import { prisma } from "@/lib/db";
 import { isFixedWebsiteText, websiteTextLimit } from "@/lib/kawada-editor";
@@ -23,28 +24,42 @@ export async function changeCopy(page: string, language: string, position: numbe
   const versionValue = form.get("version");
   const version = typeof versionValue === "string" && versionValue !== "" ? Number(versionValue) : NaN;
   const text = form.get("text");
-  const removing = form.get("operation") === "remove";
-  const editor = `/website/${page}?lang=${language}&view=sections`;
+  const operation = form.get("operation");
+  const removing = operation === "remove";
+  const resetting = operation === "reset";
+  const returnView = form.get("returnView") === "live" ? "live" : "sections";
+  const editor = returnView === "live"
+    ? `/website/${page}?lang=${language}`
+    : `/website/${page}?lang=${language}&view=sections`;
   const finish = (status: string) => redirect(status === "removed"
-    ? `${editor}&history=removed&status=removed#page-history`
+    ? `/website/${page}?lang=${language}&history=removed&status=removed#page-history`
     : `${editor}&status=${status}&selected=${position}#field-${position}`);
   if (!Number.isInteger(position) || isFixedWebsiteText(page, position)) return finish("protected");
   if (typeof original !== "string" || !validVersion(version)) return finish("conflict");
-  if (!removing && (typeof text !== "string" || !validEdit({ position, original, text, version }))) {
-    return finish("length");
+  let nextText: string | null = null;
+  if (resetting) {
+    const pageBaseline = copyBaseline[`${page}/${language}` as keyof typeof copyBaseline] as Record<string, string> | undefined;
+    const baseText = pageBaseline?.[String(position)];
+    if (typeof baseText !== "string") return finish("conflict");
+    nextText = baseText;
+  } else if (!removing) {
+    if (typeof text !== "string" || !validEdit({ position, original, text, version })) {
+      return finish("length");
+    }
+    nextText = text.trim();
   }
   const result = await saveWebsiteCopy(prisma, where, actor, [{
-    position, expected: { text: original, version }, after: removing ? null : (text as string).trim(),
+    position, expected: { text: original, version }, after: nextText,
   }]);
   if (result === "saved") {
     await logAudit({
-      action: removing ? "websiteCopy.remove" : "websiteCopy.update",
+      action: removing ? "websiteCopy.remove" : resetting ? "websiteCopy.reset" : "websiteCopy.update",
       entity: "websiteCopy",
       entityId: `${page}/${language}/${position}`,
     });
   }
   revalidatePath(`/website/${page}`);
-  finish(result === "saved" && removing ? "removed" : result);
+  finish(result === "saved" && removing ? "removed" : result === "saved" && resetting ? "reset" : result);
 }
 
 export async function saveVisualCopy(page: string, language: string, edits: WebsiteCopyEdit[]) {

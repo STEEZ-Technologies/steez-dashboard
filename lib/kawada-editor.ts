@@ -2,11 +2,11 @@ import missingPreviewText from "./kawada-preview-text.json";
 
 // Positions refer to the imported copy and stay stable after an edit or removal.
 const fixedText: Record<string, Array<[from: number, to: number]>> = {
-  home: [[8,8],[11,11],[80,80],[87,87]],
-  products: [[5,39]],
-  "contact-us": [[5,42],[49,50]],
-  news: [[0,5],[14,15],[20,21],[24,25]],
-  catalogue: [[3,4],[8,99]],
+  home: [[8,8],[11,11],[95,95]],
+  products: [[1,1]],
+  "contact-us": [[5,41],[48,49]],
+  news: [[0,5],[34,34],[37,38]],
+  catalogue: [[3,4],[6,9]],
 };
 
 export function isFixedWebsiteText(page: string, position: number) {
@@ -27,9 +27,6 @@ export function isFixedWebsiteMedia(page: string, section: number) {
 // the final milestone year, between that year (61) and its description (62).
 export function websiteCopyOrder(page: string, position: number) {
   if (page === "about-us" && position === 75) return 61.5;
-  if (page === "home" && position === 90) return 0.5;
-  // This phrase follows the consultation link immediately before the process.
-  if (page === "oem-odm" && position === 17) return 16.5;
   return position;
 }
 

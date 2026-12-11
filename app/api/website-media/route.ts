@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { getLocale } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
+import assetManifest from "@/lib/kawada-preview-media.json";
 import { prisma } from "@/lib/db";
 import { websitePage } from "@/app/(dashboard)/website/[page]/content";
 import { isFixedWebsiteMedia, isTemplateMediaSlot } from "@/lib/kawada-editor";
@@ -24,13 +26,28 @@ export async function POST(request: Request) {
   if (isFixedWebsiteMedia(page, section)) return failure("The website template manages this animation.", "此动画由网站模板管理。", 403);
   const id = String(form.get("id") ?? "");
   const filter = { ...where, section, id, version: Number(form.get("version")) };
-  const removing = form.get("operation") === "remove";
+  const operation = String(form.get("operation") ?? "");
+  const removing = operation === "remove";
+  const resetting = operation === "reset";
   const lockedSlot = isTemplateMediaSlot(id);
   if ((lockedSlot && removing) || (page === "home" && section === 12 && !lockedSlot)) {
     return failure("Replace the existing media in this animation slot.", "请替换此动画位置的现有媒体。", 403);
   }
   let entityId = id;
-  if (removing) {
+  if (resetting) {
+    if (!lockedSlot) return failure("Only original website media slots can be reset.", "仅原始网站媒体位置支持重置。", 400);
+    const slots = (assetManifest[`${page}/${language}` as keyof typeof assetManifest] ?? []) as [number, string][];
+    const match = slots.find(([slotSection, source]) =>
+      slotSection === section &&
+      createHash("md5").update([where.tenantId, page, language, slotSection, source].join("/")).digest("hex") === id
+    );
+    if (!match) return failure("Original media source not found.", "找不到该媒体的原始来源。", 404);
+    const changed = await prisma.websiteMedia.updateMany({
+      where: filter,
+      data: { file: null, mime: null, url: match[1], version: 0 },
+    });
+    if (!changed.count) return failure("This item changed. Refresh and try again.", "此媒体已更改，请刷新后重试。", 409);
+  } else if (removing) {
     if (!(await prisma.websiteMedia.deleteMany({ where: filter })).count) return failure("This item changed. Refresh and try again.", "此媒体已更改，请刷新后重试。", 409);
   } else {
     const label = String(form.get("label") ?? "").trim();
@@ -59,7 +76,7 @@ export async function POST(request: Request) {
       entityId = item.id;
     }
   }
-  await logAudit({ action: removing ? "websiteMedia.remove" : "websiteMedia.save", entity: "websiteMedia", entityId });
+  await logAudit({ action: removing ? "websiteMedia.remove" : resetting ? "websiteMedia.reset" : "websiteMedia.save", entity: "websiteMedia", entityId });
   revalidatePath(`/website/${page}`);
   return Response.json({ ok: true });
 }
