@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getDictionary, getLocale } from "@/lib/i18n";
 import { I18nProvider } from "@/lib/i18n/provider";
 
@@ -10,7 +11,7 @@ export default async function AuthLayout({
 
   return (
     <I18nProvider dict={dict} locale={locale}>
-      {children}
+      <Suspense fallback={null}>{children}</Suspense>
     </I18nProvider>
   );
 }

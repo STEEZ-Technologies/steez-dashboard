@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { authenticate } from "../actions";
 import { SignInPage } from "@/components/ui/sign-in";
@@ -16,6 +16,8 @@ import { kawadaTheme } from "../../(dashboard)/kawada-theme";
 export default function LoginPage() {
   const { dict } = useT();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isKawada = searchParams.get("workspace") === "kawada";
   const [error, setError] = useState<string | undefined>();
   const [needsTotp, setNeedsTotp] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -66,9 +68,12 @@ export default function LoginPage() {
   }
 
   return (
-    <div data-tenant="kawada" style={{ position: "relative", minHeight: "100vh", overflow: "hidden" }}>
-      <style>{kawadaTheme}</style>
-      <div style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "none" }}>
+    <div
+      data-tenant={isKawada ? "kawada" : undefined}
+      style={isKawada ? { position: "relative", minHeight: "100vh", overflow: "hidden" } : undefined}
+    >
+      {isKawada && <style>{kawadaTheme}</style>}
+      {isKawada && <div style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "none" }}>
         <GlimmerVale
           speed={25}
           scale={173}
@@ -79,12 +84,12 @@ export default function LoginPage() {
           skyHorizon="#62649A"
           style={{ minWidth: 0, minHeight: 0 }}
         />
-      </div>
+      </div>}
       <div style={{ position: "absolute", top: 16, right: 16, zIndex: 20, display: "flex", gap: 8 }}>
         <LanguageSwitcher />
         <ThemeToggle />
       </div>
-      <div style={{ position: "relative", zIndex: 10 }}>
+      <div style={isKawada ? { position: "relative", zIndex: 10 } : undefined}>
         {needsTotp ? (
           <TotpStep
             pending={pending}
@@ -100,14 +105,16 @@ export default function LoginPage() {
             logo={
               <div className="flex items-center gap-2.5">
                 <STEEZWordmark size={24} color="var(--foreground)" />
-                <span className="text-sm font-medium text-muted-foreground">×</span>
-                <Image
-                  src="/brand/kawada-logo-h144.webp"
-                  alt="Kawada"
-                  width={66}
-                  height={48}
-                  className="h-9 w-auto object-contain"
-                />
+                {isKawada && <>
+                  <span className="text-sm font-medium text-muted-foreground">×</span>
+                  <Image
+                    src="/brand/kawada-logo-h144.webp"
+                    alt="Kawada"
+                    width={66}
+                    height={48}
+                    className="h-9 w-auto object-contain"
+                  />
+                </>}
               </div>
             }
             title={<span className="font-light text-foreground tracking-tighter">{dict.auth.welcomeBack}</span>}
@@ -122,7 +129,7 @@ export default function LoginPage() {
             signingInLabel={dict.auth.signingIn}
             pending={pending}
             errorMessage={error}
-            panelClassName="rounded-3xl border border-(--glass-edge) bg-[rgb(250_245_255/55%)] p-6 shadow-[0_10px_35px_-18px_var(--glass-shadow),inset_0_1px_0_var(--glass-highlight)] backdrop-blur-md dark:bg-[rgb(45_30_58/55%)] sm:p-9"
+            panelClassName={isKawada ? "rounded-3xl border border-(--glass-edge) bg-[rgb(250_245_255/55%)] p-6 shadow-[0_10px_35px_-18px_var(--glass-shadow),inset_0_1px_0_var(--glass-highlight)] backdrop-blur-md dark:bg-[rgb(45_30_58/55%)] sm:p-9" : undefined}
             onSignIn={handleSignIn}
             onResetPassword={() => router.push("/forgot-password")}
           />
