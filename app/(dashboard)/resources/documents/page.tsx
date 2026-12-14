@@ -5,6 +5,7 @@ import { getDictionary, getLocale } from "@/lib/i18n";
 import { getPublishState } from "@/lib/publish";
 import { documentUrl } from "@/lib/document-url";
 import { inDashboardLang } from "@/lib/document-text";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { PublishBanner } from "@/components/shell/publish-banner";
 import { PageHeader } from "@/components/shell/page-header";
 import { LinkButton } from "@/components/ui/link-button";
@@ -41,16 +42,16 @@ export default async function DocumentsPage() {
         })),
       }));
 
-  const section = (key: "CERTIFICATES" | "COMPANY", title: string, help: string) => (
-    <section className="mt-8 first:mt-0">
+  const section = (i: number, key: "CERTIFICATES" | "COMPANY", title: string, help: string) => (
+    <CorbelLand i={i} as="section" className="cb-pane p-4 sm:p-5">
       <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       <p className="mt-1 mb-4 max-w-2xl text-sm text-muted-foreground">{help}</p>
       <DocumentsList groups={rows(key)} />
-    </section>
+    </CorbelLand>
   );
 
   return (
-    <div>
+    <div className="corbel-stagger space-y-6">
       <PublishBanner
         pendingCount={publishState.pendingCount}
         configured={publishState.configured}
@@ -59,14 +60,16 @@ export default async function DocumentsPage() {
       <PageHeader
         title={t.title}
         description={t.subtitle}
+        backHref="/resources"
+        backLabel={dict.nav.resources}
         action={
           <LinkButton href="/resources/documents/groups/new">
             <Plus /> {t.newGroup}
           </LinkButton>
         }
       />
-      {section("CERTIFICATES", t.sectionCertificates, t.sectionCertificatesHelp)}
-      {section("COMPANY", t.sectionCompany, t.sectionCompanyHelp)}
+      {section(0, "CERTIFICATES", t.sectionCertificates, t.sectionCertificatesHelp)}
+      {section(1, "COMPANY", t.sectionCompany, t.sectionCompanyHelp)}
     </div>
   );
 }

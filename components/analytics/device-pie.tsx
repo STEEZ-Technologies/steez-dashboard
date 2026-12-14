@@ -64,7 +64,7 @@ export function DevicePie({
         onHoverChange={setHoveredIndex}
       >
         {slices.map((s, i) => (
-          <PieSlice animate={false} index={i} key={s.label} color={s.color} />
+          <PieSlice index={i} key={s.label} color={s.color} />
         ))}
         <PieCenter defaultLabel={dict.analytics.devices} />
       </PieChart>

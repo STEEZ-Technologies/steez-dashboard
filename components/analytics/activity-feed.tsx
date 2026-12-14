@@ -1,4 +1,8 @@
+"use client";
+
+import { motion } from "motion/react";
 import { Eye, MousePointerClick, FileText } from "lucide-react";
+import { EXPO } from "@/components/corbel-dashboard";
 import type { ActivityItem } from "@/lib/analytics";
 import { humanizePath } from "@/lib/analytics-helpers";
 import type { Dictionary } from "@/lib/i18n";
@@ -37,8 +41,8 @@ export function ActivityFeed({ items, dict, now }: { items: ActivityItem[]; dict
     return <p className="text-sm text-muted-foreground">{dict.analytics.noActivity}</p>;
   }
   return (
-    <ul className="space-y-4">
-      {items.map((item) => {
+    <ul className="space-y-1.5">
+      {items.map((item, i) => {
         const Icon = ICON[item.kind];
         // Only page views carry a URL as their detail; the product kinds
         // already carry a product name.
@@ -47,7 +51,13 @@ export function ActivityFeed({ items, dict, now }: { items: ActivityItem[]; dict
             ? humanizePath(item.detail, pathLabels)
             : item.detail;
         return (
-          <li key={item.id} className="flex items-start gap-3">
+          <motion.li
+            key={item.id}
+            className="-mx-2 flex items-start gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[var(--cb-well)]"
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.45, ease: EXPO, delay: 0.1 + Math.min(i, 8) * 0.04 }}
+          >
             <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <Icon className="size-3.5" />
             </span>
@@ -59,10 +69,10 @@ export function ActivityFeed({ items, dict, now }: { items: ActivityItem[]; dict
                 </p>
               )}
             </div>
-            <span className="shrink-0 text-xs text-muted-foreground">
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
               {timeAgo(item.at, now)}
             </span>
-          </li>
+          </motion.li>
         );
       })}
     </ul>

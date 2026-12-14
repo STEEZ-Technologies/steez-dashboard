@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { getDictionary } from "@/lib/i18n";
 import { getPublishState } from "@/lib/publish";
 import { localizedDefaults, readLocalized } from "@/lib/localized";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { PublishBanner } from "@/components/shell/publish-banner";
 import { PageHeader } from "@/components/shell/page-header";
 import { LinkButton } from "@/components/ui/link-button";
@@ -41,7 +42,7 @@ export default async function CompanyPage() {
   });
 
   return (
-    <div>
+    <div className="corbel-stagger space-y-6">
       <PublishBanner
         pendingCount={publishState.pendingCount}
         configured={publishState.configured}
@@ -52,31 +53,33 @@ export default async function CompanyPage() {
 
       {/* KomiBright's site is published in six languages (see the product
           edit page); every other tenant keeps English and Chinese. */}
-      <LanguageScope langs={tenant.slug === "komibright" ? ALL_EDIT_LANGS : undefined}>
-        <LanguageTabs />
-        <CompanyForm
-          action={updateCompanyProfile}
-          canEdit={canEdit}
-          defaultValues={{
-            email: profile?.email ?? "",
-            phone: profile?.phone ?? "",
-            whatsapp: profile?.whatsapp ?? "",
-            icpNumber: profile?.icpNumber ?? "",
-            catalogueUrl: profile?.catalogueUrl ?? "",
-            replyWithin: localizedDefaults(profile?.replyWithin),
-            footerAddress: localizedDefaults(profile?.footerAddress),
-            salesName: profile?.salesName ?? "",
-            salesRole: localizedDefaults(profile?.salesRole),
-            salesBase: localizedDefaults(profile?.salesBase),
-            salesWhatsapp: profile?.salesWhatsapp ?? "",
-            salesEmail: profile?.salesEmail ?? "",
-            salesWeb: profile?.salesWeb ?? "",
-            socials,
-          }}
-        />
-      </LanguageScope>
+      <CorbelLand i={0} as="div">
+        <LanguageScope langs={tenant.slug === "komibright" ? ALL_EDIT_LANGS : undefined}>
+          <LanguageTabs />
+          <CompanyForm
+            action={updateCompanyProfile}
+            canEdit={canEdit}
+            defaultValues={{
+              email: profile?.email ?? "",
+              phone: profile?.phone ?? "",
+              whatsapp: profile?.whatsapp ?? "",
+              icpNumber: profile?.icpNumber ?? "",
+              catalogueUrl: profile?.catalogueUrl ?? "",
+              replyWithin: localizedDefaults(profile?.replyWithin),
+              footerAddress: localizedDefaults(profile?.footerAddress),
+              salesName: profile?.salesName ?? "",
+              salesRole: localizedDefaults(profile?.salesRole),
+              salesBase: localizedDefaults(profile?.salesBase),
+              salesWhatsapp: profile?.salesWhatsapp ?? "",
+              salesEmail: profile?.salesEmail ?? "",
+              salesWeb: profile?.salesWeb ?? "",
+              socials,
+            }}
+          />
+        </LanguageScope>
+      </CorbelLand>
 
-      <section className="mt-10 max-w-2xl">
+      <CorbelLand i={1} as="section" className="cb-pane max-w-2xl overflow-hidden p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <h2 className="text-lg font-semibold">{t.officesTitle}</h2>
@@ -89,7 +92,7 @@ export default async function CompanyPage() {
           )}
         </div>
         <OfficesTable offices={rows} canEdit={canEdit} />
-      </section>
+      </CorbelLand>
     </div>
   );
 }

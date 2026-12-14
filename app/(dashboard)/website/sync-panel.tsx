@@ -23,7 +23,7 @@ export function WebsiteSyncPanel({
 }) {
   return (
     <section
-      className="mb-5 rounded-2xl border bg-card p-4 sm:p-5"
+      className="cb-pane rounded-[22px] p-4 sm:p-5"
       aria-label={zh ? "网站同步状态" : "Website sync status"}
     >
       <div className="flex flex-wrap items-start justify-between gap-4">

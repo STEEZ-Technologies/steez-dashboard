@@ -1,5 +1,6 @@
 import {
   LayoutDashboard,
+  ChartNoAxesCombined,
   Globe,
   Package,
   FolderTree,
@@ -64,6 +65,22 @@ export function isItemActive(pathname: string, item: NavItem): boolean {
 }
 
 export function workspaceNav(tenantSlug: string, locale: string): NavItem[] {
+  if (tenantSlug === "komibright") {
+    const google: NavItem = {
+      href: "/google",
+      label: locale === "zh" ? "Google 分析" : "Google Analytics",
+      icon: ChartNoAxesCombined,
+      group: "Overview",
+    };
+    const website: NavItem = {
+      href: "/website/komibright/home",
+      activeFor: ["/website/komibright", "/news", "/resources", "/homepage", "/company"],
+      label: locale === "zh" ? "网站编辑" : "Website",
+      icon: Globe,
+      group: "Catalog",
+    };
+    return NAV_ITEMS.flatMap((item) => item.group !== "Catalog" ? item.href === "/leads" ? [item, google] : [item] : item.href === "/products" ? [website, item] : []);
+  }
   if (tenantSlug !== "kawada") return NAV_ITEMS;
   const kawadaCatalog: NavItem[] = [
     {

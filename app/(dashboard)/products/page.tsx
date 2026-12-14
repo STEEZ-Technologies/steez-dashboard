@@ -5,6 +5,7 @@ import { getPublicUrl } from "@/lib/oss";
 import { getPublishState } from "@/lib/publish";
 import { PublishBanner } from "@/components/shell/publish-banner";
 import { PageHeader } from "@/components/shell/page-header";
+import { CorbelLand, CorbelStatStrip } from "@/components/corbel-dashboard";
 import { LinkButton } from "@/components/ui/link-button";
 import { EmptyState } from "@/components/shell/empty-state";
 import { getDictionary } from "@/lib/i18n";
@@ -20,7 +21,11 @@ export default async function ProductsPage() {
     prisma.product.findMany({
       where: { tenantId },
       orderBy: { sortOrder: "asc" },
-      include: { category: true, _count: { select: { images: true } } },
+      include: {
+        category: true,
+        images: { orderBy: { sortOrder: "asc" }, take: 1, select: { imagePath: true } },
+        _count: { select: { images: true } },
+      },
     }),
     prisma.category.findMany({
       where: { tenantId },
@@ -40,7 +45,9 @@ export default async function ProductsPage() {
     categoryLabel: p.category?.label ?? null,
     featured: p.featured,
     published: p.published,
-    imageUrl: p.imagePath ? getPublicUrl(p.imagePath) : null,
+    imageUrl: (lean ? (p.images[0]?.imagePath ?? p.imagePath) : p.imagePath)
+      ? getPublicUrl((lean ? (p.images[0]?.imagePath ?? p.imagePath) : p.imagePath)!)
+      : null,
     completeness: productCompleteness(
       {
         nameZh: p.nameZh,
@@ -55,8 +62,19 @@ export default async function ProductsPage() {
     ),
   }));
 
+  const publishedCount = rows.filter((r) => r.published).length;
+  const featuredCount = rows.filter((r) => r.featured).length;
+  const avgReady =
+    rows.length > 0
+      ? Math.round(
+          (rows.reduce((sum, r) => sum + r.completeness.done / Math.max(r.completeness.total, 1), 0) /
+            rows.length) *
+            100,
+        )
+      : 0;
+
   return (
-    <div>
+    <div className="corbel-stagger">
       <PublishBanner
         pendingCount={publishState.pendingCount}
         configured={publishState.configured}
@@ -76,19 +94,32 @@ export default async function ProductsPage() {
           </div>
         }
       />
+      <CorbelStatStrip
+        label="Catalog summary"
+        stats={[
+          { label: dict.pages.products.title, value: rows.length, meta: `${categories.length} ${dict.nav.categories.toLowerCase()}` },
+          { label: dict.products.published, value: publishedCount, meta: `${rows.length - publishedCount} ${dict.products.draft.toLowerCase()}` },
+          { label: dict.products.featured, value: featuredCount },
+          { label: dict.products.colStatus, value: avgReady, format: "percent" },
+        ]}
+      />
       {rows.length === 0 ? (
-        <EmptyState
-          icon={Package}
-          title={dict.products.emptyTitle}
-          description={dict.products.emptyDesc}
-          action={
-            <LinkButton href="/products/new">
-              <Plus /> {dict.actions.newProduct}
-            </LinkButton>
-          }
-        />
+        <CorbelLand i={2} as="div">
+          <EmptyState
+            icon={Package}
+            title={dict.products.emptyTitle}
+            description={dict.products.emptyDesc}
+            action={
+              <LinkButton href="/products/new">
+                <Plus /> {dict.actions.newProduct}
+              </LinkButton>
+            }
+          />
+        </CorbelLand>
       ) : (
-        <ProductsTable products={rows} categories={categories} siteUrl={tenant.siteUrl} />
+        <CorbelLand i={2} as="div">
+          <ProductsTable products={rows} categories={categories} siteUrl={tenant.siteUrl} />
+        </CorbelLand>
       )}
     </div>
   );

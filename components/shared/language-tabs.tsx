@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { motion } from "motion/react";
+import { CorbelSegmented, EXPO } from "@/components/corbel-dashboard";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/provider";
 
@@ -125,31 +126,28 @@ export function LanguageTabs({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "sticky top-2 z-20 mb-4 flex max-w-2xl items-center gap-3 rounded-xl border bg-background/85 p-2 backdrop-blur",
+        "cb-pane sticky top-3 z-20 mb-4 flex flex-wrap items-center gap-3 rounded-full px-3.5 py-2 backdrop-blur-md",
         className,
       )}
     >
-      <span className="shrink-0 pl-1 text-xs font-medium text-muted-foreground">{dict.editor.writingIn}</span>
-      {/* Six languages don't fit a phone: the row scrolls sideways there. */}
-      <Tabs
-        value={scope.lang}
-        onValueChange={(v) => v && scope.setLang(v as EditLang)}
-        className="min-w-0 overflow-x-auto [scrollbar-width:none]"
-      >
-        <TabsList>
-          {scope.langs.map((id) => (
-            <TabsTrigger key={id} value={id} className="px-3">
-              {LANG_LABELS[id]}
-              {scope.missing.includes(id) && (
-                <span
-                  className="size-1.5 rounded-full bg-amber-500"
-                  aria-label={dict.editor.notTranslated}
-                />
-              )}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <span className="shrink-0 pl-1 text-xs font-semibold text-muted-foreground">
+        {dict.editor.writingIn}
+      </span>
+      <div className="cb-noscroll min-w-0 overflow-x-auto">
+        <CorbelSegmented<EditLang>
+          small
+          tabs
+          label={dict.editor.writingIn}
+          value={scope.lang}
+          onChange={(v) => scope.setLang(v)}
+          items={scope.langs.map((id) => ({
+            id,
+            label: scope.missing.includes(id)
+              ? `${LANG_LABELS[id]} •`
+              : LANG_LABELS[id],
+          }))}
+        />
+      </div>
     </div>
   );
 }
@@ -187,12 +185,28 @@ export function Bilingual({
   const showEn = scope.lang !== "zh";
   return (
     <div className={className}>
-      <div data-edit-lang="en" data-edit-optional={opt} className="grid gap-2" hidden={!showEn}>
+      <motion.div
+        data-edit-lang="en"
+        data-edit-optional={opt}
+        className="grid gap-2"
+        hidden={!showEn}
+        initial={false}
+        animate={showEn ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+        transition={{ duration: 0.34, ease: EXPO }}
+      >
         {en}
-      </div>
-      <div data-edit-lang="zh" data-edit-optional={opt} className="grid gap-2" hidden={scope.lang !== "zh"}>
+      </motion.div>
+      <motion.div
+        data-edit-lang="zh"
+        data-edit-optional={opt}
+        className="grid gap-2"
+        hidden={scope.lang !== "zh"}
+        initial={false}
+        animate={scope.lang === "zh" ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+        transition={{ duration: 0.34, ease: EXPO }}
+      >
         {zh}
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -218,19 +232,24 @@ export function Multilingual({
   const opt = optional ? "" : undefined;
   return (
     <div className={className}>
-      {scope.langs.map((id) =>
-        fields[id] === undefined ? null : (
-          <div
+      {scope.langs.map((id) => {
+        if (fields[id] === undefined) return null;
+        const active = scope.lang === id;
+        return (
+          <motion.div
             key={id}
             data-edit-lang={id}
             data-edit-optional={opt}
             className="grid gap-2"
-            hidden={scope.lang !== id}
+            hidden={!active}
+            initial={false}
+            animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+            transition={{ duration: 0.34, ease: EXPO }}
           >
             {fields[id]}
-          </div>
-        ),
-      )}
+          </motion.div>
+        );
+      })}
     </div>
   );
 }

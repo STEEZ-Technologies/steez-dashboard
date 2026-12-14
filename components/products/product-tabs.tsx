@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useState } from "react";
 import { flushSync } from "react-dom";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { motion } from "motion/react";
+import { EXPO, PillTabs } from "@/components/corbel-dashboard";
 
 /* The product edit page split into tabs instead of one long scroll.
  *
@@ -64,20 +65,18 @@ export function ProductTabs({
   return (
     <TabContext.Provider value={tab}>
       <SelectTabContext.Provider value={select}>
-      <Tabs
-        value={tab}
-        onValueChange={(v) => isTab(v) && select(v)}
-        className="mb-4 max-w-2xl"
-      >
-        <TabsList className="w-full sm:w-max">
-          {TABS.filter((t) => !kawada || t.id !== "finder").map((t) => (
-            <TabsTrigger key={t.id} value={t.id} className="px-3">
-              <span className="sm:hidden">{kawada && t.id === "media" ? "Photos" : t.short}</span>
-              <span className="hidden sm:inline">{kawada && t.id !== "finder" ? KAWADA_TABS[t.id] : t.label}</span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <div className="mb-5">
+        <PillTabs<ProductTab>
+          variant="ink"
+          label="Product sections"
+          value={tab}
+          onSelect={(v) => select(v)}
+          items={TABS.filter((t) => !kawada || t.id !== "finder").map((t) => ({
+            id: t.id,
+            label: kawada && t.id !== "finder" ? KAWADA_TABS[t.id] : t.label,
+          }))}
+        />
+      </div>
       {/* A required field on a hidden tab can't show the browser's "please
           fill in" bubble, so Save would silently do nothing. Open its tab
           first, synchronously, so the browser can focus it. */}
@@ -107,12 +106,15 @@ export function ProductTabPanel({
   const active = useContext(TabContext);
   const shown = active === null || (Array.isArray(tab) ? tab.includes(active) : tab === active);
   return (
-    <div
+    <motion.div
       className={className}
       data-product-tab={Array.isArray(tab) ? tab[0] : tab}
       hidden={!shown}
+      initial={false}
+      animate={shown ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 12, scale: 0.99 }}
+      transition={{ duration: 0.42, ease: EXPO }}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }

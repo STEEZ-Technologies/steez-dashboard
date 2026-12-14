@@ -491,10 +491,15 @@ export const en = {
   digest: {
     title: "Weekly digest",
     subtitle: "Last 7 days vs the 7 days before that.",
+    monthlyTitle: "Monthly digest",
+    monthlySubtitle: "Last 30 days vs the 30 days before that.",
+    quarterTitle: "Three-month digest",
+    quarterSubtitle: "Last 90 days vs the 90 days before that.",
     topClicked: "Most clicked",
     topViewed: "Most viewed",
     topReferrers: "Top referrers",
     noData: "No activity yet this week.",
+    noDataPeriod: "No activity in this period.",
   },
   form: {
     slug: "Slug",

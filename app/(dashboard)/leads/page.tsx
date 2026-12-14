@@ -4,6 +4,7 @@ import { Inbox } from "lucide-react";
 import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/shell/page-header";
+import { CorbelLand, CorbelStatStrip } from "@/components/corbel-dashboard";
 import { EmptyState } from "@/components/shell/empty-state";
 import { EnquiryInboxFilters } from "@/components/leads/enquiry-inbox-filters";
 import { enquiryHref, enquiryWhere, ENQUIRY_PAGE_SIZE, OPEN_LEAD_STATUSES, parseEnquiryQuery } from "@/lib/enquiry-query";
@@ -87,21 +88,33 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     : (total === 1 ? t.countOne : t.countOther);
 
   return (
-    <div>
+    <div className="corbel-stagger">
       <PageHeader
         eyebrow={dict.pages.leads.eyebrow}
         title={dict.pages.leads.title}
         description={`${n.format(total)} ${count} · ${n.format(open)} ${t.openCount} · ${n.format(won)} ${t.wonCount}`}
       />
-      <EnquiryInboxFilters query={query} isKawada={isKawada} dict={dict} locale={locale} />
+      <CorbelStatStrip
+        label="Enquiry summary"
+        stats={[
+          { label: dict.pages.leads.title, value: total, meta: filtered ? count : undefined },
+          { label: t.openCount, value: open },
+          { label: t.wonCount, value: won },
+        ]}
+      />
+      <CorbelLand i={2} as="div">
+        <EnquiryInboxFilters query={query} isKawada={isKawada} dict={dict} locale={locale} />
+      </CorbelLand>
       {rows.length === 0 ? (
-        <EmptyState
-          icon={Inbox}
-          title={filtered ? dict.enquiryAnalytics.noMatches : t.emptyTitle}
-          description={filtered ? undefined : t.emptyDesc}
-        />
+        <CorbelLand i={3} as="div">
+          <EmptyState
+            icon={Inbox}
+            title={filtered ? dict.enquiryAnalytics.noMatches : t.emptyTitle}
+            description={filtered ? undefined : t.emptyDesc}
+          />
+        </CorbelLand>
       ) : (
-        <>
+        <CorbelLand i={3} as="div">
           <LeadsTable leads={rows} showBuyerFields={isKawada} keepNew={query.status === "NEW"} now={now} />
           <nav aria-label={t.pagination} className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
             <p>{t.pageRange.replace("{first}", n.format(first)).replace("{last}", n.format(first + rows.length - 1)).replace("{total}", n.format(total))}</p>
@@ -110,7 +123,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
               {page < pages && <Link className="underline" href={pageHref(page + 1)}>{t.nextPage}</Link>}
             </div>
           </nav>
-        </>
+        </CorbelLand>
       )}
     </div>
   );

@@ -3,6 +3,7 @@ import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { getDictionary, getLocale } from "@/lib/i18n";
 import { inDashboardLang } from "@/lib/document-text";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { PageHeader } from "@/components/shell/page-header";
 import { ALL_EDIT_LANGS, LanguageScope, LanguageTabs } from "@/components/shared/language-tabs";
 import { DocumentForm } from "@/components/documents/DocumentForm";
@@ -24,17 +25,19 @@ export default async function NewDocumentPage({
   if (groups.length === 0) redirect("/resources/documents/groups/new");
   const options = groups.map((g) => ({ id: g.id, title: inDashboardLang(g.title, locale) }));
   return (
-    <div>
-      <PageHeader title={dict.documents.newDocumentTitle} />
-      <LanguageScope langs={tenant.slug === "komibright" ? ALL_EDIT_LANGS : undefined}>
-        <LanguageTabs />
-        <DocumentForm
-          action={createDocument}
-          groups={options}
-          defaultValues={{ groupId: groups.some((g) => g.id === group) ? group : undefined }}
-          submitLabel={dict.documents.newDocument}
-        />
-      </LanguageScope>
+    <div className="corbel-stagger">
+      <PageHeader title={dict.documents.newDocumentTitle} backHref="/resources/documents" backLabel={dict.documents.title} />
+      <CorbelLand i={0} as="div">
+        <LanguageScope langs={tenant.slug === "komibright" ? ALL_EDIT_LANGS : undefined}>
+          <LanguageTabs />
+          <DocumentForm
+            action={createDocument}
+            groups={options}
+            defaultValues={{ groupId: groups.some((g) => g.id === group) ? group : undefined }}
+            submitLabel={dict.documents.newDocument}
+          />
+        </LanguageScope>
+      </CorbelLand>
     </div>
   );
 }

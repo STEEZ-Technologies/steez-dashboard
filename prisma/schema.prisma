@@ -67,6 +67,21 @@ model Tenant {
   offices        Office[]
   documentGroups DocumentGroup[]
   homeContent    HomeContent?
+  googleAnalytics GoogleAnalyticsConnection?
+}
+
+model GoogleAnalyticsConnection {
+  id                     String   @id @default(cuid())
+  tenantId               String   @unique
+  tenant                 Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  googleEmail            String
+  refreshTokenEncrypted  String
+  accessTokenEncrypted   String?
+  accessTokenExpiresAt   DateTime?
+  ga4PropertyId          String?
+  searchConsoleSiteUrl   String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 }
 
 enum Role {

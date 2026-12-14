@@ -39,21 +39,31 @@ export function CompletenessBar({ completeness }: { completeness: Completeness }
     el?.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
+  const pct = Math.round((completeness.done / Math.max(completeness.total, 1)) * 100);
+
   return (
-    <div className="mb-4 max-w-2xl rounded-xl bg-muted/50 px-4 py-3 text-sm">
-      <p className="text-muted-foreground">
-        <span className="tabular-nums font-medium text-foreground">
+    <div className="cb-pane rounded-[22px] p-4 text-sm">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-semibold text-foreground">
+          {dict.products.completenessHint}
+        </p>
+        <span className="rounded-full bg-[var(--cb-primary-soft)] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[var(--cb-primary-ink)]">
           {completeness.done}/{completeness.total}
-        </span>{" "}
-        · {dict.products.completenessHint}
-      </p>
-      <div className="mt-2 flex flex-wrap gap-1.5">
+        </span>
+      </div>
+      <div className="cb-well mt-2.5 h-1.5 overflow-hidden rounded-full">
+        <div
+          className="h-full rounded-full bg-primary transition-all duration-500"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-1.5">
         {completeness.missing.map((m) => (
           <button
             key={m.key}
             type="button"
             onClick={() => open(m.key, m.tab)}
-            className="rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium hover:bg-muted"
+            className="rounded-full bg-[var(--cb-well)] px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:bg-[var(--cb-primary-soft)] hover:text-[var(--cb-primary-ink)]"
           >
             {dict.products.gaps[m.key]}
           </button>

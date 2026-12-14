@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { articleInputSchema } from "@/lib/validation";
 import { logAudit } from "@/lib/audit";
 import { captureRevision } from "@/lib/revisions";
+import { contentReturnPath } from "@/lib/komibright-content-return";
 
 function splitKeywords(text: string | undefined) {
   return (text ?? "")
@@ -55,7 +56,8 @@ export async function createArticle(
     detail: created.titleEn,
   });
   revalidatePath("/news");
-  redirect("/news?flash=" + encodeURIComponent("Article created"));
+  revalidatePath("/website/komibright/news");
+  redirect((await contentReturnPath(tenantId, "news")) + "?flash=" + encodeURIComponent("Article created"));
 }
 
 export async function updateArticle(
@@ -93,7 +95,8 @@ export async function updateArticle(
     detail: parsed.data.titleEn,
   });
   revalidatePath("/news");
-  redirect("/news?flash=" + encodeURIComponent("Article updated"));
+  revalidatePath("/website/komibright/news");
+  redirect((await contentReturnPath(tenantId, "news")) + "?flash=" + encodeURIComponent("Article updated"));
 }
 
 export async function deleteArticle(id: string) {
@@ -102,6 +105,7 @@ export async function deleteArticle(id: string) {
   await prisma.article.deleteMany({ where: { id, tenantId } });
   await logAudit({ action: "article.delete", entity: "article", entityId: id });
   revalidatePath("/news");
+  revalidatePath("/website/komibright/news");
 }
 
 export async function moveArticle(id: string, direction: "up" | "down") {
@@ -126,6 +130,7 @@ export async function moveArticle(id: string, direction: "up" | "down") {
   ]);
 
   revalidatePath("/news");
+  revalidatePath("/website/komibright/news");
 }
 
 export async function reorderArticles(orderedIds: string[]) {
@@ -142,4 +147,5 @@ export async function reorderArticles(orderedIds: string[]) {
   );
   await logAudit({ action: "article.reorder", entity: "article" });
   revalidatePath("/news");
+  revalidatePath("/website/komibright/news");
 }

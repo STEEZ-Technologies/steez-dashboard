@@ -2,6 +2,7 @@ import { FileText, Plus } from "lucide-react";
 import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { getPublishState } from "@/lib/publish";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { PublishBanner } from "@/components/shell/publish-banner";
 import { PageHeader } from "@/components/shell/page-header";
 import { LinkButton } from "@/components/ui/link-button";
@@ -45,7 +46,7 @@ export default async function ResourcesPage() {
   }));
 
   return (
-    <div>
+    <div className="corbel-stagger space-y-6">
       <PublishBanner
         pendingCount={publishState.pendingCount}
         configured={publishState.configured}
@@ -61,9 +62,11 @@ export default async function ResourcesPage() {
           </LinkButton>
         }
       />
-      <ResourcesTable guides={rows} />
+      <CorbelLand i={0} as="section" className="cb-pane overflow-hidden p-4 sm:p-5">
+        <ResourcesTable guides={rows} />
+      </CorbelLand>
 
-      <section className="mt-10">
+      <CorbelLand i={1} as="section" className="cb-pane overflow-hidden p-4 sm:p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold tracking-tight">{dict.videos.title}</h2>
@@ -76,9 +79,9 @@ export default async function ResourcesPage() {
           </LinkButton>
         </div>
         <VideosTable videos={videoRows} />
-      </section>
+      </CorbelLand>
 
-      <section className="mt-10">
+      <CorbelLand i={2} as="section" className="cb-pane p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold tracking-tight">{dict.documents.title}</h2>
@@ -90,7 +93,7 @@ export default async function ResourcesPage() {
             <FileText /> {dict.documents.manage}
           </LinkButton>
         </div>
-      </section>
+      </CorbelLand>
     </div>
   );
 }

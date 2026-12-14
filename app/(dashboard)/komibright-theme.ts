@@ -1,0 +1,82 @@
+// Root tokens cover dashboard pages and portaled controls for this tenant.
+export const komibrightTheme = `
+html:has([data-tenant="komibright"]) {
+  --background: #f7f9ff;
+  --foreground: #010048;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #0e6fb8;
+  --primary-foreground: #ffffff;
+  --secondary: #e9edfa;
+  --secondary-foreground: #010048;
+  --muted: #eef2fa;
+  --muted-foreground: #515d77;
+  --accent: #e3f1fb;
+  --accent-foreground: #064e85;
+  --destructive: #b1412a;
+  --border: #dfe5f2;
+  --input: #cbd5e7;
+  --ring: #0e6fb8;
+  --chart-1: #0e6fb8;
+  --chart-2: #27265d;
+  --chart-3: #7cb0d8;
+  --chart-4: #5396c8;
+  --chart-5: #99afcc;
+  --sidebar: #e9edfa;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --glass-bg: rgb(247 249 255 / 72%);
+  --glass-bg-strong: rgb(247 249 255 / 96%);
+  --glass-edge: rgb(255 255 255 / 80%);
+  --glass-highlight: rgb(255 255 255 / 92%);
+  --glass-shadow: rgb(1 0 72 / 14%);
+  --card-shadow: 0 1px 2px rgb(1 0 72 / 4%), 0 6px 20px -8px var(--glass-shadow);
+  --ambient-a: rgb(14 111 184 / 15%);
+  --ambient-b: rgb(124 176 216 / 12%);
+  --forest: var(--foreground);
+  --mint: var(--primary);
+  --gold: #946514;
+  --ivory: var(--card);
+  --chart-crosshair: var(--primary);
+}
+
+html.dark:has([data-tenant="komibright"]) {
+  --background: #06071c;
+  --foreground: #f7f9ff;
+  --card: #11152e;
+  --primary: #8fc3ec;
+  --primary-foreground: #010048;
+  --secondary: #20274a;
+  --secondary-foreground: #e9edfa;
+  --muted: #1b2241;
+  --muted-foreground: #acb9d3;
+  --accent: #173b63;
+  --accent-foreground: #d8efff;
+  --destructive: #f2937c;
+  --border: #303a5b;
+  --input: #455071;
+  --ring: #8fc3ec;
+  --chart-1: #8fc3ec;
+  --chart-2: #7cb0d8;
+  --chart-3: #c3d8f2;
+  --chart-4: #5396c8;
+  --chart-5: #a8bce1;
+  --sidebar: #10142b;
+  --glass-bg: rgb(18 24 52 / 74%);
+  --glass-bg-strong: rgb(18 24 52 / 96%);
+  --glass-edge: rgb(255 255 255 / 12%);
+  --glass-highlight: rgb(255 255 255 / 10%);
+  --glass-shadow: rgb(0 0 0 / 40%);
+  --card-shadow: 0 0 0 1px rgb(143 195 236 / 10%);
+  --ambient-a: rgb(14 111 184 / 25%);
+  --ambient-b: rgb(124 176 216 / 12%);
+  --gold: #e8bd62;
+}
+`;

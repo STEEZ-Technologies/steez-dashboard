@@ -43,10 +43,33 @@ function normalizeText(value: string): string {
 
 function urlPath(value: string): string {
   try {
-    return new URL(value, "https://kawada.steez.digital").pathname;
+    const parsed = new URL(value, "https://kawada.steez.digital");
+    if (parsed.pathname.endsWith("/_next/image")) {
+      const inner = parsed.searchParams.get("url");
+      if (inner) return urlPath(inner);
+    }
+    return parsed.pathname.replace(/^\/api\/kawada-live/, "");
   } catch {
-    return value.split("?")[0] ?? value;
+    return (value.split("?")[0] ?? value).replace(/^\/api\/kawada-live/, "");
   }
+}
+
+function mediaStem(pathname: string): string {
+  return pathname
+    .replace(/\.[a-z0-9]+$/i, "")
+    .replace(/([-_](?:\d{3,4}w?|\d+x))$/i, "");
+}
+
+function extractSrcsetUrls(srcset: string | null): string[] {
+  if (!srcset) return [];
+  return srcset
+    .split(",")
+    .map((part) => part.trim().split(/\s+/)[0] ?? "")
+    .filter(Boolean);
+}
+
+function normLoose(value: string): string {
+  return value.toLowerCase().replace(/[\s\u00a0]+/g, " ").trim();
 }
 
 function findOwner(node: Node, root: Element): HTMLElement | null {
@@ -276,20 +299,45 @@ export function patchKawadaDocument(
   const main = doc.querySelector("main");
   if (!main) return;
 
-  // 1. Patch media assets (and restore any previously patched media that was reset)
+  // 1. Patch media assets (and tag every template media slot so Media mode can click it)
   const mediaById = new Map(media.map((m) => [m.id, m]));
+  const slotIdByPath = new Map<string, string>();
+  const slotIdByStem = new Map<string, string>();
   const updatedByPath = new Map<string, { url: string; label: string }>();
+  const updatedByStem = new Map<string, { url: string; label: string }>();
   for (const slot of mediaSlots) {
+    const p = urlPath(slot.originalUrl);
+    const stem = mediaStem(p);
+    if (!slotIdByPath.has(p)) slotIdByPath.set(p, slot.id);
+    if (stem && !slotIdByStem.has(stem)) slotIdByStem.set(stem, slot.id);
     const item = mediaById.get(slot.id);
     if (!item || item.version <= 0) continue;
     const nextUrl = item.url ?? `/api/website-media/${item.id}?v=${item.version}`;
-    updatedByPath.set(urlPath(slot.originalUrl), { url: nextUrl, label: item.label });
+    updatedByPath.set(p, { url: nextUrl, label: item.label });
+    if (stem) updatedByStem.set(stem, { url: nextUrl, label: item.label });
   }
 
   main.querySelectorAll<HTMLElement>("img, video, source, a[href]").forEach((el) => {
     if (el.tagName === "IMG" || el.tagName === "VIDEO") {
-      const origSrc = el.dataset.kawadaOrigSrc ?? el.getAttribute("src") ?? "";
-      const match = origSrc ? updatedByPath.get(urlPath(origSrc)) : undefined;
+      const origSrc = el.dataset.kawadaOrigSrc ?? el.getAttribute("src") ?? el.querySelector("source")?.getAttribute("src") ?? "";
+      const candidateUrls = [
+        origSrc,
+        el.tagName === "IMG" ? (el as HTMLImageElement).currentSrc : "",
+        ...extractSrcsetUrls(el.dataset.kawadaOrigSrcset ?? el.getAttribute("srcset")),
+        ...(el.parentElement?.tagName === "PICTURE"
+          ? [...el.parentElement.querySelectorAll("source")].flatMap((s) =>
+              extractSrcsetUrls(s.dataset.kawadaOrigSrcset ?? s.getAttribute("srcset")),
+            )
+          : []),
+      ].filter(Boolean);
+      const candidatePaths = candidateUrls.map(urlPath);
+      const slotId =
+        candidatePaths.map((p) => slotIdByPath.get(p)).find(Boolean) ??
+        candidatePaths.map((p) => slotIdByStem.get(mediaStem(p))).find(Boolean);
+      if (slotId) el.dataset.kawadaMediaId = slotId;
+      const match =
+        candidatePaths.map((p) => updatedByPath.get(p)).find(Boolean) ??
+        candidatePaths.map((p) => updatedByStem.get(mediaStem(p))).find(Boolean);
       if (match) {
         if (!el.dataset.kawadaOrigSrc) {
           el.dataset.kawadaOrigSrc = origSrc;
@@ -378,13 +426,37 @@ export function patchKawadaDocument(
     applyTextToGroup(doc, group, orig, row ? row.text : null);
   }
 
-  // Pass B: match untagged groups by original text in position order
+  // Pass B: match untagged groups by exact baseline or saved text in position order
   for (const group of groups) {
     const tagTarget = group.blurReveal ?? group.owner;
     if (tagTarget.dataset.kawadaPos) continue;
-    const match = baselineEntries.find(
-      ([pos, orig]) => !usedPositions.has(pos) && orig === group.text,
-    );
+    const match = baselineEntries.find(([pos, orig]) => {
+      if (usedPositions.has(pos)) return false;
+      const saved = rowByPos.get(pos)?.text;
+      return orig === group.text || (saved !== undefined && saved === group.text);
+    });
+    if (!match) continue;
+    const [pos, orig] = match;
+    usedPositions.add(pos);
+    tagTarget.dataset.kawadaPos = String(pos);
+    tagTarget.dataset.kawadaOrig = orig;
+    const row = rowByPos.get(pos);
+    applyTextToGroup(doc, group, orig, row ? row.text : null);
+  }
+
+  // Pass C: loose match (case/whitespace differences) for any remaining untagged groups
+  for (const group of groups) {
+    const tagTarget = group.blurReveal ?? group.owner;
+    if (tagTarget.dataset.kawadaPos || !group.text) continue;
+    const looseGroup = normLoose(group.text);
+    const match = baselineEntries.find(([pos, orig]) => {
+      if (usedPositions.has(pos)) return false;
+      const saved = rowByPos.get(pos)?.text;
+      return (
+        normLoose(orig) === looseGroup ||
+        (saved !== undefined && normLoose(saved) === looseGroup)
+      );
+    });
     if (!match) continue;
     const [pos, orig] = match;
     usedPositions.add(pos);

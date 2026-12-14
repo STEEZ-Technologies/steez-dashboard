@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { PageHeader } from "@/components/shell/page-header";
 import { LinkButton } from "@/components/ui/link-button";
 import { getPublishState } from "@/lib/publish";
@@ -36,7 +37,7 @@ export default async function CategoriesPage() {
   }));
 
   return (
-    <div>
+    <div className="corbel-stagger">
       <PublishBanner
         pendingCount={publishState.pendingCount}
         configured={publishState.configured}
@@ -46,13 +47,17 @@ export default async function CategoriesPage() {
         eyebrow={dict.pages.categories.eyebrow}
         title={dict.pages.categories.title}
         description={dict.categories.subtitle}
+        backHref="/products"
+        backLabel={dict.nav.products}
         action={
           <LinkButton href="/categories/new">
             <Plus /> {dict.actions.newCategory}
           </LinkButton>
         }
       />
-      <CategoriesTable categories={rows} />
+      <CorbelLand i={0} as="div" className="cb-pane overflow-hidden p-4 sm:p-5">
+        <CategoriesTable categories={rows} />
+      </CorbelLand>
     </div>
   );
 }

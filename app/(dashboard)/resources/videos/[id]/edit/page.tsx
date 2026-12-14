@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { youTubeUrl } from "@/lib/youtube";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { VideoForm } from "@/components/resources/VideoForm";
 import { PageHeader } from "@/components/shell/page-header";
 import { LanguageScope, LanguageTabs } from "@/components/shared/language-tabs";
@@ -21,23 +22,30 @@ export default async function EditVideoPage({
   const t = dict.videos;
 
   return (
-    <div>
-      <PageHeader title={t.editTitle} description={locale === "zh" && video.titleZh ? video.titleZh : video.titleEn} />
-      <LanguageScope>
-        <LanguageTabs />
-        <VideoForm
-          action={updateVideo.bind(null, video.id)}
-          submitLabel={dict.actions.saveChanges}
-          defaultValues={{
-            video: youTubeUrl(video.youtubeId, video.short),
-            short: video.short,
-            kind: video.kind,
-            titleEn: video.titleEn,
-            titleZh: video.titleZh ?? "",
-            published: video.published,
-          }}
-        />
-      </LanguageScope>
+    <div className="corbel-stagger">
+      <PageHeader
+        title={t.editTitle}
+        description={locale === "zh" && video.titleZh ? video.titleZh : video.titleEn}
+        backHref="/resources"
+        backLabel={dict.nav.resources}
+      />
+      <CorbelLand i={0} as="div">
+        <LanguageScope>
+          <LanguageTabs />
+          <VideoForm
+            action={updateVideo.bind(null, video.id)}
+            submitLabel={dict.actions.saveChanges}
+            defaultValues={{
+              video: youTubeUrl(video.youtubeId, video.short),
+              short: video.short,
+              kind: video.kind,
+              titleEn: video.titleEn,
+              titleZh: video.titleZh ?? "",
+              published: video.published,
+            }}
+          />
+        </LanguageScope>
+      </CorbelLand>
     </div>
   );
 }

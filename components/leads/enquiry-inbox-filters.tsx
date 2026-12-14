@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Search, X } from "lucide-react";
 import { EnquiryFilterFields } from "@/components/leads/enquiry-filters";
+import { EnquiryStatusPills } from "@/components/leads/enquiry-status-pills";
 import { enquiryHref, LEAD_STATUSES, type parseEnquiryQuery } from "@/lib/enquiry-query";
 import { ENQUIRY_FIELDS } from "@/lib/kawada-enquiry-options";
 import { enquiryLabel } from "@/lib/kawada-enquiry-labels";
@@ -38,39 +40,109 @@ export function EnquiryInboxFilters({ query, isKawada, dict, locale }: {
   }
   if (unattributed) chips.push({ label: a.unattributed, href: clear("unattributed") });
 
+  const statusItems = [
+    { id: "ALL", label: t.allStatus },
+    ...LEAD_STATUSES.map((status, index) => ({ id: status, label: statusLabels[index] })),
+  ];
+  const statusHrefs: Record<string, string> = {
+    ALL: enquiryHref({ ...parameters, status: "", page: "" }),
+  };
+  for (const status of LEAD_STATUSES) {
+    statusHrefs[status] = enquiryHref({ ...parameters, status, page: "" });
+  }
+  const activeStatus = query.status ?? "ALL";
+
   return (
-    <form key={JSON.stringify(parameters)} action="/leads" method="get" className="mb-4 space-y-3 rounded-lg border p-3">
-      {Object.entries(parameters).filter(([key]) => !editable.has(key)).map(([key, value]) => (
-        <input type="hidden" key={key} name={key} value={value} />
-      ))}
+    <div className="mb-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <EnquiryStatusPills
+          items={statusItems}
+          current={activeStatus}
+          hrefs={statusHrefs}
+          label={t.colStatus}
+        />
+
+        <form
+          key={JSON.stringify(parameters)}
+          action="/leads"
+          method="get"
+          className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-[340px]"
+        >
+          {Object.entries(parameters)
+            .filter(([key]) => !editable.has(key) || key === "status")
+            .map(([key, value]) => (
+              <input type="hidden" key={key} name={key} value={value} />
+            ))}
+          <label className="relative min-w-0 flex-1">
+            <span className="sr-only">{t.searchLabel}</span>
+            <Search
+              size={15}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              name="q"
+              defaultValue={query.q}
+              maxLength={200}
+              placeholder={t.searchLabel}
+              className="h-9 w-full rounded-full bg-[var(--cb-glass-2)] pl-9 pr-3.5 text-sm shadow-[inset_0_0_0_1px_var(--cb-line-2)] backdrop-blur-md placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </label>
+          {Object.keys(parameters).length > 0 && (
+            <Link
+              href="/leads"
+              className="inline-flex h-9 items-center rounded-full bg-[var(--cb-well)] px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {a.clear}
+            </Link>
+          )}
+        </form>
+      </div>
+
+      {isKawada && (
+        <form
+          key={`kawada-${JSON.stringify(parameters)}`}
+          action="/leads"
+          method="get"
+          className="cb-pane space-y-3 p-4"
+        >
+          {Object.entries(parameters)
+            .filter(([key]) => !ENQUIRY_FIELDS.includes(key as (typeof ENQUIRY_FIELDS)[number]))
+            .map(([key, value]) => (
+              <input type="hidden" key={key} name={key} value={value} />
+            ))}
+          <EnquiryFilterFields filters={query.filters} dict={dict} locale={locale} />
+          <div className="flex items-center gap-3">
+            <button
+              type="submit"
+              className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              {a.apply}
+            </button>
+          </div>
+        </form>
+      )}
+
       {chips.length > 0 && (
-        <ul className="flex flex-wrap items-center gap-2 text-sm">
+        <ul className="flex flex-wrap items-center gap-2 text-xs">
           {chips.map(({ label, href }) => (
-            <li key={label}><Link className="inline-block rounded-md border px-2 py-1" href={href}
-              aria-label={`${t.removeFilter} ${label}`}>{label} <span aria-hidden="true">×</span></Link></li>
+            <li key={label}>
+              <Link
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cb-primary-soft)] px-3 py-1 font-semibold text-[var(--cb-primary-ink)] transition-opacity hover:opacity-85"
+                href={href}
+                aria-label={`${t.removeFilter} ${label}`}
+              >
+                {label}
+                <X size={12} aria-hidden="true" />
+              </Link>
+            </li>
           ))}
-          <li className="text-muted-foreground">{report === "kawada" ? t.archivedIncluded : t.archivedExcluded}</li>
+          <li className="text-muted-foreground">
+            {report === "kawada" ? t.archivedIncluded : t.archivedExcluded}
+          </li>
         </ul>
       )}
-      <div className="flex flex-wrap gap-3">
-        <label className="flex flex-col gap-1 text-sm">
-          {t.searchLabel}
-          <input type="search" name="q" defaultValue={query.q} maxLength={200}
-            className="h-9 rounded-md border bg-background px-2" />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.colStatus}
-          <select name="status" defaultValue={query.status ?? ""} className="h-9 rounded-md border bg-background px-2">
-            <option value="">{t.allStatus}</option>
-            {LEAD_STATUSES.map((status, index) => <option key={status} value={status}>{statusLabels[index]}</option>)}
-          </select>
-        </label>
-      </div>
-      {isKawada && <EnquiryFilterFields filters={query.filters} dict={dict} locale={locale} />}
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">{a.apply}</button>
-        {Object.keys(parameters).length > 0 && <Link href="/leads" className="text-sm underline">{a.clear}</Link>}
-      </div>
-    </form>
+    </div>
   );
 }

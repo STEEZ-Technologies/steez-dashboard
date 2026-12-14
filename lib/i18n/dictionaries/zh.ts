@@ -486,10 +486,15 @@ export const zh: Dictionary = {
   digest: {
     title: "每周摘要",
     subtitle: "最近 7 天与之前 7 天对比。",
+    monthlyTitle: "月度摘要",
+    monthlySubtitle: "最近 30 天与之前 30 天对比。",
+    quarterTitle: "三个月摘要",
+    quarterSubtitle: "最近 90 天与之前 90 天对比。",
     topClicked: "点击最多",
     topViewed: "浏览最多",
     topReferrers: "主要来源",
     noData: "本周暂无活动。",
+    noDataPeriod: "此期间暂无活动。",
   },
   form: {
     slug: "标识",

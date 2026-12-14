@@ -12,9 +12,9 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card px-6 py-16 text-center">
-      <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-        <Icon className="size-6" />
+    <div className="cb-pane flex min-h-[220px] flex-col items-center justify-center rounded-[22px] px-6 py-12 text-center">
+      <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-[var(--cb-primary-soft)] text-[var(--cb-primary-ink)]">
+        <Icon className="size-5" />
       </div>
       <p className="text-base font-semibold">{title}</p>
       {description && (

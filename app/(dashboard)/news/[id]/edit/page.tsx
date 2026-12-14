@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { getPublicUrl } from "@/lib/oss";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { ArticleForm } from "@/components/news/ArticleForm";
 import { ArticleBlocks, type ArticleBlockRow } from "@/components/news/article-blocks";
 import { PageHeader } from "@/components/shell/page-header";
@@ -34,43 +35,47 @@ export default async function EditArticlePage({
   }));
 
   return (
-    <div>
-      <PageHeader eyebrow="Catalog" title="Edit article" description={article.titleEn} />
-      <LanguageScope>
-        <LanguageTabs />
-        <ArticleForm
-          action={updateArticle.bind(null, article.id)}
-          submitLabel="Save changes"
-          defaultImageUrl={article.imagePath ? getPublicUrl(article.imagePath) : undefined}
-          defaultValues={{
-            slug: article.slug,
-            titleEn: article.titleEn,
-            titleZh: article.titleZh ?? "",
-            standfirstEn: article.standfirstEn ?? "",
-            standfirstZh: article.standfirstZh ?? "",
-            metaTitleEn: article.metaTitleEn ?? "",
-            metaTitleZh: article.metaTitleZh ?? "",
-            keywordsEnText: article.keywordsEn.join(", "),
-            keywordsZhText: article.keywordsZh.join(", "),
-            imagePath: article.imagePath ?? "",
-            imageAltEn: article.imageAltEn ?? "",
-            imageAltZh: article.imageAltZh ?? "",
-            topic: article.topic,
-            published: article.published,
-          }}
-        />
+    <div className="corbel-stagger">
+      <PageHeader eyebrow="Catalog" title="Edit article" description={article.titleEn} backHref="/news" backLabel="News" />
+      <CorbelLand i={0} as="div">
+        <LanguageScope>
+          <LanguageTabs />
+          <ArticleForm
+            action={updateArticle.bind(null, article.id)}
+            submitLabel="Save changes"
+            defaultImageUrl={article.imagePath ? getPublicUrl(article.imagePath) : undefined}
+            defaultValues={{
+              slug: article.slug,
+              titleEn: article.titleEn,
+              titleZh: article.titleZh ?? "",
+              standfirstEn: article.standfirstEn ?? "",
+              standfirstZh: article.standfirstZh ?? "",
+              metaTitleEn: article.metaTitleEn ?? "",
+              metaTitleZh: article.metaTitleZh ?? "",
+              keywordsEnText: article.keywordsEn.join(", "),
+              keywordsZhText: article.keywordsZh.join(", "),
+              imagePath: article.imagePath ?? "",
+              imageAltEn: article.imageAltEn ?? "",
+              imageAltZh: article.imageAltZh ?? "",
+              topic: article.topic,
+              published: article.published,
+            }}
+          />
 
-        <Card className="mt-6 max-w-2xl">
-          <CardHeader>
-            <CardTitle>Article text</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ArticleBlocks articleId={article.id} blocks={blocks} />
-          </CardContent>
-        </Card>
-      </LanguageScope>
+          <Card className="cb-pane mt-6 max-w-2xl border-0">
+            <CardHeader>
+              <CardTitle>Article text</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ArticleBlocks articleId={article.id} blocks={blocks} />
+            </CardContent>
+          </Card>
+        </LanguageScope>
+      </CorbelLand>
 
-      <HistoryCard entity="article" id={article.id} />
+      <CorbelLand i={1} as="div">
+        <HistoryCard entity="article" id={article.id} />
+      </CorbelLand>
     </div>
   );
 }

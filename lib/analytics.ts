@@ -461,12 +461,12 @@ export async function getProductAnalytics(
 
 /* ── Weekly digest (in-dashboard summary — no email provider yet) ─ */
 
-export async function getWeeklyDigest(tenantId: string, isKawada = false) {
+export async function getWeeklyDigest(tenantId: string, isKawada = false, days: 7 | 30 | 90 = 7) {
   const [kpis, topByClicks, topByViews, referrers] = await Promise.all([
-    getKpis(tenantId, 7),
-    getTopProductsByClicks(tenantId, 7, 5),
-    getTopProductsByViews(tenantId, 7, 5),
-    getTopReferrers(tenantId, 7, 3, isKawada),
+    getKpis(tenantId, days),
+    getTopProductsByClicks(tenantId, days, 5),
+    getTopProductsByViews(tenantId, days, 5),
+    getTopReferrers(tenantId, days, 3, isKawada),
   ]);
   return { kpis, topByClicks, topByViews, referrers };
 }

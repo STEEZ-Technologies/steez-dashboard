@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { CountryCode } from "@/components/shared/country-code";
 import { ArrowRight, Download, House, Inbox, Package, Plus } from "lucide-react";
 import { redirect } from "next/navigation";
 import { PLATFORM_TENANT_SLUG } from "@/lib/super-admin";
@@ -26,7 +25,7 @@ import {
 import { getPublishState } from "@/lib/publish";
 import { PublishBanner } from "@/components/shell/publish-banner";
 import { PageHeader } from "@/components/shell/page-header";
-import { StatCard } from "@/components/overview/stat-card";
+import { CorbelKpis, CorbelLand } from "@/components/corbel-dashboard";
 import { WeeklyDigest } from "@/components/overview/weekly-digest";
 import { KawadaEnquiries } from "@/components/overview/kawada-enquiries";
 import { enquiryFilters, type EnquirySearch } from "@/lib/kawada-enquiry-options";
@@ -40,12 +39,14 @@ import { ViewsClicksChart } from "@/components/analytics/views-clicks-chart";
 import { RankBarChart } from "@/components/analytics/rank-bar-chart";
 import { BarList } from "@/components/analytics/bar-list";
 import { DevicePie } from "@/components/analytics/device-pie";
+import { ShareDonut } from "@/components/analytics/share-donut";
 import { ActivityFeed } from "@/components/analytics/activity-feed";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/link-button";
 import { getDictionary, getLocale } from "@/lib/i18n";
 import { MetricTitle } from "@/components/shared/info-tip";
 import { humanizePath } from "@/lib/analytics-helpers";
+import { dashboardDemo } from "@/lib/dashboard-demo";
 
 const ALLOWED = new Set(["7", "30", "90"]);
 
@@ -74,8 +75,10 @@ export default async function OverviewPage({
   const isKawada = tenant.slug === "kawada";
   const filters = enquiryFilters(sp);
   const period = reportPeriod(days);
+  let isDemo = sp.demo === "1";
 
-  const [
+  /* eslint-disable prefer-const -- demo preview replaces selected query results */
+  let [
     kpis,
     series,
     pv,
@@ -99,7 +102,7 @@ export default async function OverviewPage({
     getViewsVsClicksByDay(tenantId, days),
     getPageViewsByDay(tenantId, days),
     getRecentActivity(tenantId, 10),
-    getWeeklyDigest(tenantId, isKawada),
+    getWeeklyDigest(tenantId, isKawada, tenant.slug === "komibright" ? days as 7 | 30 | 90 : 7),
     getTopProductsByViews(tenantId, days),
     getTopProductsByClicks(tenantId, days),
     getTopReferrers(tenantId, days, 8, isKawada),
@@ -114,6 +117,25 @@ export default async function OverviewPage({
     isKawada ? getKawadaFunnel(tenantId, period) : null,
     isKawada ? getKawadaEnquiryReport(tenantId, period, filters) : null,
   ]);
+  /* eslint-enable prefer-const */
+  isDemo ||= sp.demo !== "0" && kpis.pageViews.value === 0 && kpis.productViews.value === 0;
+  if (isDemo) {
+    const demo = dashboardDemo(days, period.end, performance);
+    kpis = demo.kpis;
+    series = demo.series;
+    pv = demo.pv;
+    activity = demo.activity;
+    byViews = demo.byViews;
+    byClicks = demo.byClicks;
+    referrers = demo.referrers;
+    devices = demo.devices;
+    countries = demo.countries;
+    performance = demo.performance;
+    entryPages = demo.entryPages;
+    languages = demo.languages;
+    funnel = isKawada ? demo.funnel : null;
+    digest = { ...digest, kpis: demo.kpis, topByViews: demo.byViews, topByClicks: demo.byClicks, referrers: demo.referrers };
+  }
   // A site that doesn't send enquiries here yet (KomiBright's copy is off until
   // its privacy policy covers it) would only show a wall of zeros; the sales
   // cards appear with its first enquiry.
@@ -135,7 +157,8 @@ export default async function OverviewPage({
   const showLanguages = languages.length > 1;
 
   return (
-    <div>
+    <div className="corbel-overview">
+      {isDemo && <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm"><span><strong>Demo preview</strong> · Sample figures, not customer data</span><Link href="/?demo=0" className="font-semibold underline underline-offset-4">View live data</Link></div>}
       <PublishBanner
         pendingCount={publishState.pendingCount}
         configured={publishState.configured}
@@ -150,7 +173,7 @@ export default async function OverviewPage({
         action={
           <div className="flex flex-wrap items-center gap-2">
             <RangeTabs current={rangeStr} basePath="/" />
-            <LinkButton
+            {!isDemo && <LinkButton
               variant="ghost"
               size="icon"
               href={`/api/export?range=${rangeStr}`}
@@ -158,7 +181,7 @@ export default async function OverviewPage({
               title={dict.actions.export}
             >
               <Download />
-            </LinkButton>
+            </LinkButton>}
             {tenant.slug !== "kawada" && <LinkButton href="/products/new">
               <Plus /> {dict.actions.newProduct}
             </LinkButton>}
@@ -166,35 +189,52 @@ export default async function OverviewPage({
         }
       />
 
+      <CorbelKpis
+        featured={tenant.slug === "komibright" || tenant.slug === "kawada"}
+        pageViews={kpis.pageViews}
+        productViews={kpis.productViews}
+        productClicks={kpis.productClicks}
+        ctr={kpis.ctr}
+        labels={{pageViews:dict.overview.pageViews,productViews:dict.overview.productViews,productClicks:dict.overview.productClicks,ctr:dict.overview.ctr}}
+        sparks={{pageViews:pvSpark,productViews:viewSpark,productClicks:clickSpark}}
+      />
+
+      {tenant.slug === "komibright" && (
+        <CorbelLand i={1} as="div" className="mb-5 mt-4">
+          <WeeklyDigest digest={digest} featured days={days as 7 | 30 | 90} />
+        </CorbelLand>
+      )}
+
       {tenant.slug === "kawada" && (
-        <nav aria-label={locale === "zh" ? "常用操作" : "Common tasks"} className="mb-6 grid gap-3 sm:grid-cols-3">
-          {[
-            { href: "/website/home", title: locale === "zh" ? "编辑首页" : "Edit the homepage", icon: House },
-            { href: "/products", title: locale === "zh" ? "更新产品" : "Update products", icon: Package },
-            { href: "/leads", title: locale === "zh" ? "查看询盘" : "Read enquiries", icon: Inbox },
-          ].map(({ href, title, icon: Icon }) => (
-            <Link key={href} href={href} className="animate-card-enter flex items-center gap-3 rounded-xl border bg-card p-4 font-medium transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-muted hover:shadow-md active:translate-y-0 active:scale-[0.99] motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-primary">
-              <Icon className="size-5 shrink-0 text-primary" aria-hidden />
-              <span className="flex-1">{title}</span>
-              <ArrowRight className="size-4 shrink-0" aria-hidden />
-            </Link>
-          ))}
-        </nav>
+        <CorbelLand i={1} as="div" className="mb-5 mt-4">
+          <nav aria-label={locale === "zh" ? "常用操作" : "Common tasks"} className="grid gap-3.5 sm:grid-cols-3">
+            {[
+              { href: "/website/home", title: locale === "zh" ? "编辑首页" : "Edit the homepage", icon: House },
+              { href: "/products", title: locale === "zh" ? "更新产品" : "Update products", icon: Package },
+              { href: "/leads", title: locale === "zh" ? "查看询盘" : "Read enquiries", icon: Inbox },
+            ].map(({ href, title, icon: Icon }) => (
+              <Link key={href} href={href} className="cb-pane flex items-center gap-3 rounded-[20px] p-4 font-semibold transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-primary">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--cb-primary-soft)] text-[var(--cb-primary-ink)]">
+                  <Icon className="size-[18px]" aria-hidden />
+                </span>
+                <span className="flex-1">{title}</span>
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              </Link>
+            ))}
+          </nav>
+        </CorbelLand>
       )}
 
-      {funnel && enquiryReport && (
-        <KawadaEnquiries funnel={funnel} report={enquiryReport} period={period} filters={filters} range={rangeStr} dict={dict} locale={locale} />
+      {isDemo && funnel && (
+        <CorbelLand i={1} as="div" className="my-4">
+          <Card><CardHeader><CardTitle>{dict.enquiryAnalytics.title}</CardTitle><p className="text-sm text-muted-foreground">Sample enquiry journey</p></CardHeader><CardContent><dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{(["visits", "product", "started", "submitted"] as const).map(step => <div key={step} className="rounded-xl bg-[var(--cb-well)] p-3.5"><dt className="text-sm text-muted-foreground">{dict.enquiryAnalytics[step]}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{funnel[step].toLocaleString(locale)}</dd></div>)}</dl></CardContent></Card>
+        </CorbelLand>
       )}
-
-      <div className={isKawada ? "grid grid-cols-2 gap-4 lg:grid-cols-4" : "grid grid-cols-2 gap-4 lg:grid-cols-5"}>
-        <StatCard label={dict.overview.pageViews} info={dict.help.pageViews} value={kpis.pageViews.value} delta={kpis.pageViews.delta} spark={pvSpark} />
-        {!isKawada && <StatCard label={SESSION_IS_VISIT.has(tenant.slug) ? dict.analytics.visits : dict.analytics.uniqueVisitors} info={SESSION_IS_VISIT.has(tenant.slug) ? dict.help.visits : dict.help.uniqueVisitors} value={kpis.uniqueVisitors.value} delta={kpis.uniqueVisitors.delta} />}
-        <StatCard label={dict.overview.productViews} info={dict.help.productViews} value={kpis.productViews.value} delta={kpis.productViews.delta} spark={viewSpark} />
-        <StatCard label={dict.overview.productClicks} info={dict.help.productClicks} value={kpis.productClicks.value} delta={kpis.productClicks.delta} spark={clickSpark} />
-        <div className={isKawada ? "grid" : "col-span-2 grid lg:col-span-1"}>
-          <StatCard label={dict.overview.ctr} info={dict.help.ctr} value={`${kpis.ctr.value}%`} delta={kpis.ctr.delta} deltaSuffix="pts" />
-        </div>
-      </div>
+      {!isDemo && funnel && enquiryReport && (
+        <CorbelLand i={1} as="div" className="my-4">
+          <KawadaEnquiries funnel={funnel} report={enquiryReport} period={period} filters={filters} range={rangeStr} dict={dict} locale={locale} />
+        </CorbelLand>
+      )}
 
       {showSales && (
         <>
@@ -214,7 +254,7 @@ export default async function OverviewPage({
         </>
       )}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <CorbelLand i={2} as="div" className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
             <MetricTitle title={dict.overview.viewsVsClicks} info={dict.help.viewsVsClicks} />
@@ -232,9 +272,9 @@ export default async function OverviewPage({
             <ActivityFeed items={activity} dict={dict} now={period.end.getTime()} />
           </CardContent>
         </Card>
-      </div>
+      </CorbelLand>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <CorbelLand i={3} as="div" className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <MetricTitle title={dict.analytics.topByViews} info={dict.help.topByViews} />
@@ -261,9 +301,10 @@ export default async function OverviewPage({
             />
           </CardContent>
         </Card>
-      </div>
+      </CorbelLand>
 
-      <Card className="mt-4">
+      <CorbelLand i={4} as="div" className="mt-4">
+      <Card>
         <CardHeader>
           <CardTitle>{dict.analytics.needsAttention}</CardTitle>
           <p className="text-sm text-muted-foreground">
@@ -334,8 +375,9 @@ export default async function OverviewPage({
           )}
         </CardContent>
       </Card>
+      </CorbelLand>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-3">
+      <CorbelLand i={5} as="div" className="mt-4 grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader>
             <MetricTitle title={dict.analytics.devices} info={dict.help.devices} />
@@ -349,9 +391,12 @@ export default async function OverviewPage({
             <MetricTitle title={dict.analytics.topReferrers} info={isKawada ? dict.enquiryAnalytics.sourceHelp : dict.help.topReferrers} />
           </CardHeader>
           <CardContent>
-            <BarList
-              items={referrers.map((r) => ({ label: r.source ?? dict.enquiryAnalytics.unknownSource, count: r.count }))}
-              emptyLabel={dict.analytics.noReferrers}
+            <RankBarChart
+              data={referrers.slice(0, 6).map((r) => ({ name: r.source ?? dict.enquiryAnalytics.unknownSource, count: r.count }))}
+              dataKey="count"
+              seriesName={dict.analytics.topReferrers}
+              color="var(--chart-1)"
+              height={240}
             />
           </CardContent>
         </Card>
@@ -360,19 +405,18 @@ export default async function OverviewPage({
             <MetricTitle title={isKawada ? dict.enquiryAnalytics.trafficCountries : dict.analytics.topCountries} info={dict.help.topCountries} />
           </CardHeader>
           <CardContent>
-            <BarList
-              items={countries.map((c) => ({
-                label: c.country,
-                count: c.count,
-                node: <CountryCode code={c.country} />,
-              }))}
-              emptyLabel={dict.analytics.noGeo}
+            <RankBarChart
+              data={countries.slice(0, 6).map((c) => ({ name: c.country, count: c.count }))}
+              dataKey="count"
+              seriesName={isKawada ? dict.enquiryAnalytics.trafficCountries : dict.analytics.topCountries}
+              color="var(--chart-3)"
+              height={240}
             />
           </CardContent>
         </Card>
-      </div>
+      </CorbelLand>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-3">
+      <CorbelLand i={6} as="div" className="mt-4 grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader>
             <MetricTitle title={dict.analytics.entryPages} info={dict.help.entryPages} />
@@ -392,14 +436,12 @@ export default async function OverviewPage({
             <MetricTitle title={dict.analytics.productCtr} info={dict.help.productCtr} />
           </CardHeader>
           <CardContent>
-            <BarList
-              items={byCtr.map((p) => ({
-                label: p.productId,
-                count: p.ctr ?? 0,
-                value: `${p.ctr}%`,
-                node: p.name,
-              }))}
-              emptyLabel={dict.analytics.productCtrEmpty}
+            <RankBarChart
+              data={byCtr.slice(0, 6).map((p) => ({ name: p.name, ctr: p.ctr ?? 0 }))}
+              dataKey="ctr"
+              seriesName={`${dict.analytics.productCtr} (%)`}
+              color="var(--chart-2)"
+              height={240}
             />
           </CardContent>
         </Card>
@@ -409,21 +451,23 @@ export default async function OverviewPage({
               <MetricTitle title={dict.analytics.languages} info={dict.help.languages} />
             </CardHeader>
             <CardContent>
-              <BarList
+              <ShareDonut
+                centerLabel={dict.analytics.languages}
                 items={languages.map((l) => ({
-                  label: l.lang,
-                  count: l.count,
-                  node: languageName.of(l.lang) ?? l.lang,
+                  label: languageName.of(l.lang) ?? l.lang,
+                  value: l.count,
                 }))}
               />
             </CardContent>
           </Card>
         )}
-      </div>
+      </CorbelLand>
 
-      <div className="mt-4">
-        <WeeklyDigest digest={digest} />
-      </div>
+      {tenant.slug !== "komibright" && (
+        <CorbelLand i={7} as="div" className="mt-4">
+          <WeeklyDigest digest={digest} featured={tenant.slug === "kawada"} />
+        </CorbelLand>
+      )}
     </div>
   );
 }

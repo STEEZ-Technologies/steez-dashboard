@@ -5,6 +5,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
+html { scrollbar-gutter: stable; }
+
 /* ─────────────────────────────────────────────────────────────
    STEEZ brand system mapped onto shadcn/ui tokens.
    Palette: forest #04342C, off-white #FAF9F5, gold #E0A93A,
@@ -314,19 +316,22 @@ body::before {
   color: var(--ivory);
 }
 
+* {
+  scrollbar-color: color-mix(in srgb, var(--primary) 30%, transparent) transparent;
+}
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(15, 110, 86, 0.28);
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(15, 110, 86, 0.5);
+  background: color-mix(in srgb, var(--primary) 50%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -354,17 +359,19 @@ body::before {
 @keyframes dash-card-enter {
   from {
     opacity: 0;
-    filter: blur(3px);
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(14px) scale(0.988);
   }
   to {
     opacity: 1;
-    filter: blur(0);
     transform: translateY(0) scale(1);
   }
 }
 .animate-card-enter {
-  animation: dash-card-enter 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: dash-card-enter 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.corbel-overview [data-slot="card"],
+.corbel-stagger [data-slot="card"] {
+  animation: none;
 }
 main [data-slot="card"]:nth-child(2),
 main .animate-card-enter:nth-child(2) { animation-delay: 70ms; }
@@ -460,3 +467,22 @@ main .animate-card-enter:nth-child(8) { animation-delay: 490ms; }
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Keep existing STEEZ data panels inside Corbel's original surface system. */
+.cb-live { --primary:var(--cb-pill); --primary-foreground:var(--cb-on-pill); --secondary:var(--cb-well); --secondary-foreground:var(--cb-text); --accent:var(--cb-primary-soft); --accent-foreground:var(--cb-text); --input:var(--cb-line-2); --ring:var(--cb-primary); --chart-1:var(--cb-c1); --chart-2:var(--cb-c2); --chart-3:var(--cb-c3); --chart-4:var(--cb-c4); --chart-5:var(--cb-c5); --card-shadow:var(--cb-shadow); }
+.cb-live h1, .cb-live h2, .cb-live h3 { font-family:var(--font-stack-sans),var(--font-noto),var(--font-stack-text),sans-serif; }
+.cb-live-tabs { max-width:min(58vw,800px); gap:3px; padding:5px; border:1px solid var(--cb-rim); border-radius:999px; background:var(--cb-glass-2); backdrop-filter:blur(18px); overflow-x:auto; scrollbar-width:none; }
+.cb-live-tabs a { display:flex; flex:none; align-items:center; gap:7px; min-height:34px; padding:0 13px; border-radius:999px; color:var(--cb-muted); font-size:13px; font-weight:700; white-space:nowrap; }
+.cb-live-tabs a.is-active { background:var(--cb-pill); color:var(--cb-on-pill); }
+.cb-live-tabs small { font-size:10px; }
+.cb-live-main [data-slot=card] { border:0; border-radius:24px; background:var(--cb-float); box-shadow:var(--cb-shadow); transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s cubic-bezier(.22,1,.36,1); }
+.cb-live-main [data-slot=card]:hover { transform:translateY(-2px); box-shadow:var(--cb-shadow-lift); }
+.cb-live-main [data-slot=card-title] { font-weight:700; letter-spacing:-.02em; }
+.cb-live-main h1 { font-size:clamp(30px,3vw,42px); letter-spacing:-.055em; font-weight:750; }
+.cb-live-main nav[aria-label="Common tasks"] a { border:1px solid var(--cb-line); border-radius:20px; background:var(--cb-float); box-shadow:var(--cb-shadow); }
+.cb-live-main [data-slot=card] .eyebrow { font-size:12px; font-weight:650; }
+.cb-live-menu-backdrop { position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.4); }
+.cb-live-menu { position:absolute; right:0; top:0; bottom:0; display:flex; flex-direction:column; gap:5px; width:min(320px,85vw); padding:20px; overflow:auto; background:var(--cb-surface); box-shadow:var(--cb-shadow-pop); }
+.cb-live-menu a { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; font-weight:700; }
+.cb-live-menu a.is-active { background:var(--cb-pill); color:var(--cb-on-pill); }
+@media(max-width:700px){ .cb-live-main { overflow-x:clip; } .cb-live-main [data-slot=card] { border-radius:20px; } }

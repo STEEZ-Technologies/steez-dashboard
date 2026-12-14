@@ -45,7 +45,7 @@ export function RankBarChart({
         margin={{ left: 140, right: 12 }}
       >
         <Grid vertical />
-        <Bar animate={false} dataKey={dataKey} fill={color} lineCap="round" />
+        <Bar dataKey={dataKey} fill={color} lineCap="round" />
         <BarYAxis showAllLabels />
         <ChartTooltip
           showCrosshair={false}

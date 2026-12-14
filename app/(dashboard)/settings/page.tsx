@@ -2,6 +2,7 @@ import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { getRecentAudit } from "@/lib/audit";
 import { PageHeader } from "@/components/shell/page-header";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { ChangePasswordForm } from "@/components/settings/change-password-form";
 import { ProfileForm } from "@/components/settings/profile-form";
@@ -28,7 +29,7 @@ export default async function SettingsPage() {
   ]);
 
   return (
-    <div>
+    <div className="corbel-stagger">
       <PageHeader
         eyebrow={dict.pages.settings.eyebrow}
         title={dict.pages.settings.title}
@@ -47,50 +48,62 @@ export default async function SettingsPage() {
           history (activity, recently deleted) filling the right. */}
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
       <div className="grid grid-cols-1 gap-6">
-        <ProfileForm
-          name={currentUser.name ?? ""}
-          avatarPath={currentUser.avatarPath ?? ""}
-          avatarUrl={currentUser.avatarPath ? getPublicUrl(currentUser.avatarPath) : undefined}
-          placeholderUrls={siteIconUrls(tenant)}
-        />
+        <CorbelLand i={0} as="div">
+          <ProfileForm
+            name={currentUser.name ?? ""}
+            avatarPath={currentUser.avatarPath ?? ""}
+            avatarUrl={currentUser.avatarPath ? getPublicUrl(currentUser.avatarPath) : undefined}
+            placeholderUrls={siteIconUrls(tenant)}
+          />
+        </CorbelLand>
 
-        <SettingsForm
-          name={tenant.name}
-          leadAlertEmails={tenant.leadAlertEmails ?? ""}
-          canManage={session.role === "OWNER"}
-        />
+        <CorbelLand i={1} as="div">
+          <SettingsForm
+            name={tenant.name}
+            leadAlertEmails={tenant.leadAlertEmails ?? ""}
+            canManage={session.role === "OWNER"}
+          />
+        </CorbelLand>
 
-        <ChangePasswordForm />
+        <CorbelLand i={2} as="div">
+          <ChangePasswordForm />
+        </CorbelLand>
 
-        <TwoFactorForm enabled={currentUser.totpEnabled} />
+        <CorbelLand i={3} as="div">
+          <TwoFactorForm enabled={currentUser.totpEnabled} />
+        </CorbelLand>
 
-        <Card className="max-w-xl">
-          <CardContent className="grid gap-1 p-6">
-            <p className="eyebrow">{dict.settings.signedInAs}</p>
-            <p className="text-sm font-medium">{session.email}</p>
-            <p className="text-sm text-muted-foreground capitalize">
-              {session.role.toLowerCase()}
-            </p>
-          </CardContent>
-        </Card>
+        <CorbelLand i={4} as="div">
+          <Card className="max-w-xl">
+            <CardContent className="grid gap-1 p-6">
+              <p className="eyebrow">{dict.settings.signedInAs}</p>
+              <p className="text-sm font-medium">{session.email}</p>
+              <p className="text-sm text-muted-foreground capitalize">
+                {session.role.toLowerCase()}
+              </p>
+            </CardContent>
+          </Card>
+        </CorbelLand>
       </div>
 
       <div className="grid grid-cols-1 gap-6">
-        <div>
+        <CorbelLand i={1} as="div">
           <h2 className="mb-3 text-lg font-semibold">{dict.settings.activityLog}</h2>
           <AuditList items={audit} dict={dict} />
-        </div>
+        </CorbelLand>
 
-        <RecentlyDeleted
-          days={DELETED_WINDOW_DAYS}
-          rows={deleted.map((d) => ({
-            id: d.id,
-            entity: d.entity,
-            label: d.label,
-            who: d.userEmail,
-            deletedAt: d.createdAt.toISOString(),
-          }))}
-        />
+        <CorbelLand i={2} as="div">
+          <RecentlyDeleted
+            days={DELETED_WINDOW_DAYS}
+            rows={deleted.map((d) => ({
+              id: d.id,
+              entity: d.entity,
+              label: d.label,
+              who: d.userEmail,
+              deletedAt: d.createdAt.toISOString(),
+            }))}
+          />
+        </CorbelLand>
       </div>
       </div>
     </div>

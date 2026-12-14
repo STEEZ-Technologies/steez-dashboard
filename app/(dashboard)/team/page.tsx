@@ -1,5 +1,6 @@
 import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { PageHeader } from "@/components/shell/page-header";
 import { TeamMembers, type Member } from "@/components/team/team-members";
 import { getDictionary } from "@/lib/i18n";
@@ -23,18 +24,20 @@ export default async function TeamPage() {
   }));
 
   return (
-    <div>
+    <div className="corbel-stagger">
       <PageHeader
         eyebrow={dict.pages.team.eyebrow}
         title={dict.pages.team.title}
         description={dict.team.subtitle}
+        backHref="/settings"
+        backLabel={dict.nav.settings}
       />
       {/* grid-cols-1 (minmax(0,1fr)) — a bare `grid` sizes its column to the
           table's max-content, so the page scrolled sideways instead of the
           table. */}
-      <div className="grid grid-cols-1 gap-6">
+      <CorbelLand i={0} as="div" className="grid grid-cols-1 gap-6">
         <TeamMembers members={members} canManage={isOwner} />
-      </div>
+      </CorbelLand>
     </div>
   );
 }

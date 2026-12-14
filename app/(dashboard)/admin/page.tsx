@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/super-admin";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { PageHeader } from "@/components/shell/page-header";
 import { getDictionary } from "@/lib/i18n";
 import { handoverFor } from "@/lib/handover";
@@ -38,13 +39,15 @@ export default async function AdminPage() {
   }));
 
   return (
-    <div>
+    <div className="corbel-stagger">
       <PageHeader
         eyebrow={dict.pages.admin.eyebrow}
         title={dict.pages.admin.title}
         description={dict.admin.subtitle}
       />
-      <TenantsPanel tenants={rows} currentTenantId={session.tenantId} />
+      <CorbelLand i={0} as="div">
+        <TenantsPanel tenants={rows} currentTenantId={session.tenantId} />
+      </CorbelLand>
     </div>
   );
 }

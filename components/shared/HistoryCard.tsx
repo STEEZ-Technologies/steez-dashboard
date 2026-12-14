@@ -56,7 +56,7 @@ export async function HistoryCard({ entity, id }: { entity: RevisionEntity; id: 
   }));
 
   return (
-    <Card className="mt-6 max-w-2xl">
+    <Card className="w-full">
       <CardHeader>
         <CardTitle>{dict.history.title}</CardTitle>
         <CardDescription>{dict.history.desc}</CardDescription>

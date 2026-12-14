@@ -126,7 +126,7 @@ export function ProductForm({
   );
 
   return (
-    <form action={formAction} className="max-w-2xl">
+    <form action={formAction} className="w-full">
       <input type="hidden" name="categoryId" value={categoryId === "none" ? "" : categoryId} />
       <input type="hidden" name="featured" value={featured ? "on" : ""} />
       <input type="hidden" name="published" value={published ? "on" : ""} />

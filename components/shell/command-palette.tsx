@@ -44,7 +44,7 @@ export function CommandPalette({ tenantSlug }: { tenantSlug: string }) {
   };
 
   useEffect(() => {
-    if (tenantSlug === "kawada" || !query.trim()) return;
+    if (!query.trim()) return;
     const id = setTimeout(() => {
       fetch(`/api/dashboard-search?q=${encodeURIComponent(query)}`)
         .then((r) => r.json())
@@ -52,7 +52,7 @@ export function CommandPalette({ tenantSlug }: { tenantSlug: string }) {
         .catch(() => setFetched(NO_RESULTS));
     }, 200);
     return () => clearTimeout(id);
-  }, [query, tenantSlug]);
+  }, [query]);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -73,12 +73,13 @@ export function CommandPalette({ tenantSlug }: { tenantSlug: string }) {
   return (
     <>
       <button
+        type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-3 text-sm text-muted-foreground transition-colors hover:bg-accent"
+        className="inline-flex h-11 items-center gap-2.5 rounded-full bg-[var(--cb-glass)] px-3.5 text-[13px] font-medium text-muted-foreground shadow-[inset_0_0_0_1px_var(--cb-rim)] backdrop-blur-md transition-colors hover:bg-[var(--cb-glass-2)] hover:text-foreground sm:px-4"
       >
-        <Search className="size-4" />
+        <Search className="size-4 shrink-0" />
         <span className="hidden sm:inline">{dict.actions.search}</span>
-        <kbd className="ml-1 hidden rounded border bg-muted px-1.5 font-mono text-[10px] sm:inline">
+        <kbd className="ml-1 hidden rounded-full bg-[var(--cb-well)] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-muted-foreground sm:inline">
           ⌘K
         </kbd>
       </button>

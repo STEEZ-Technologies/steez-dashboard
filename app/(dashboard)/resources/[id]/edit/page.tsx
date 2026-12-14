@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { getPublicUrl } from "@/lib/oss";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { GuideForm } from "@/components/resources/GuideForm";
 import { GuideBlocks, type GuideBlockRow } from "@/components/resources/guide-blocks";
 import { PageHeader } from "@/components/shell/page-header";
@@ -40,53 +41,57 @@ export default async function EditGuidePage({
   }));
 
   return (
-    <div>
-      <PageHeader eyebrow="Catalog" title="Edit guide" description={guide.titleEn} />
-      <LanguageScope>
-        <LanguageTabs />
+    <div className="corbel-stagger">
+      <PageHeader eyebrow="Catalog" title="Edit guide" description={guide.titleEn} backHref="/resources" backLabel="Resources" />
+      <CorbelLand i={0} as="div">
+        <LanguageScope>
+          <LanguageTabs />
 
-        <GuideForm
-          action={updateGuide.bind(null, guide.id)}
-          submitLabel="Save changes"
-          defaultImageUrl={guide.imagePath ? getPublicUrl(guide.imagePath) : undefined}
-          defaultDistributorImageUrl={
-            guide.imageDistributorPath ? getPublicUrl(guide.imageDistributorPath) : undefined
-          }
-          defaultCustomerImageUrl={
-            guide.imageCustomerPath ? getPublicUrl(guide.imageCustomerPath) : undefined
-          }
-          defaultValues={{
-            slug: guide.slug,
-            reader: guide.reader,
-            titleEn: guide.titleEn,
-            titleZh: guide.titleZh ?? "",
-            standfirstEn: guide.standfirstEn ?? "",
-            standfirstZh: guide.standfirstZh ?? "",
-            minutes: guide.minutes,
-            imagePath: guide.imagePath ?? "",
-            imageAltEn: guide.imageAltEn ?? "",
-            imageAltZh: guide.imageAltZh ?? "",
-            imageDistributorPath: guide.imageDistributorPath ?? "",
-            imageDistributorAltEn: guide.imageDistributorAltEn ?? "",
-            imageDistributorAltZh: guide.imageDistributorAltZh ?? "",
-            imageCustomerPath: guide.imageCustomerPath ?? "",
-            imageCustomerAltEn: guide.imageCustomerAltEn ?? "",
-            imageCustomerAltZh: guide.imageCustomerAltZh ?? "",
-            published: guide.published,
-          }}
-        />
+          <GuideForm
+            action={updateGuide.bind(null, guide.id)}
+            submitLabel="Save changes"
+            defaultImageUrl={guide.imagePath ? getPublicUrl(guide.imagePath) : undefined}
+            defaultDistributorImageUrl={
+              guide.imageDistributorPath ? getPublicUrl(guide.imageDistributorPath) : undefined
+            }
+            defaultCustomerImageUrl={
+              guide.imageCustomerPath ? getPublicUrl(guide.imageCustomerPath) : undefined
+            }
+            defaultValues={{
+              slug: guide.slug,
+              reader: guide.reader,
+              titleEn: guide.titleEn,
+              titleZh: guide.titleZh ?? "",
+              standfirstEn: guide.standfirstEn ?? "",
+              standfirstZh: guide.standfirstZh ?? "",
+              minutes: guide.minutes,
+              imagePath: guide.imagePath ?? "",
+              imageAltEn: guide.imageAltEn ?? "",
+              imageAltZh: guide.imageAltZh ?? "",
+              imageDistributorPath: guide.imageDistributorPath ?? "",
+              imageDistributorAltEn: guide.imageDistributorAltEn ?? "",
+              imageDistributorAltZh: guide.imageDistributorAltZh ?? "",
+              imageCustomerPath: guide.imageCustomerPath ?? "",
+              imageCustomerAltEn: guide.imageCustomerAltEn ?? "",
+              imageCustomerAltZh: guide.imageCustomerAltZh ?? "",
+              published: guide.published,
+            }}
+          />
 
-        <Card className="mt-6 max-w-2xl">
-          <CardHeader>
-            <CardTitle>{dict.resources.blocksTitle}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <GuideBlocks guideId={guide.id} blocks={blocks} />
-          </CardContent>
-        </Card>
-      </LanguageScope>
+          <Card className="cb-pane mt-6 max-w-2xl border-0">
+            <CardHeader>
+              <CardTitle>{dict.resources.blocksTitle}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <GuideBlocks guideId={guide.id} blocks={blocks} />
+            </CardContent>
+          </Card>
+        </LanguageScope>
+      </CorbelLand>
 
-      <HistoryCard entity="guide" id={guide.id} />
+      <CorbelLand i={1} as="div">
+        <HistoryCard entity="guide" id={guide.id} />
+      </CorbelLand>
     </div>
   );
 }

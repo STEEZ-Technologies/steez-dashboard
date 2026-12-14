@@ -41,12 +41,39 @@ export const AnimatedThemeToggler = ({ className }: AnimatedThemeTogglerProps) =
       localStorage.setItem("theme", toggled ? "dark" : "light")
     }
 
-    // Crossfade the old theme into the new one (see ::view-transition in
-    // globals.css). Snapshot fade runs on the compositor, so it stays smooth
-    // even with the glass blur; browsers without it just switch instantly.
+    // Corbel circular ripple wipe from the button center; falls back cleanly
+    // when View Transitions are unavailable or reduced-motion is active.
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (!document.startViewTransition || reduceMotion) apply()
-    else document.startViewTransition(apply)
+    const btn = buttonRef.current
+    if (!document.startViewTransition || reduceMotion || !btn) {
+      apply()
+      return
+    }
+    const r = btn.getBoundingClientRect()
+    const x = r.left + r.width / 2
+    const y = r.top + r.height / 2
+    const end = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    )
+    document
+      .startViewTransition(apply)
+      .ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${end}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 580,
+            easing: "cubic-bezier(.65,0,.35,1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        )
+      })
+      .catch(() => {})
   }, [darkMode])
 
   return (

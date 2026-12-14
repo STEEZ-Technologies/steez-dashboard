@@ -1,10 +1,10 @@
 import Image from "next/image";
-import { Eye, Box, ArrowLeft } from "lucide-react";
+import { Eye, Box } from "lucide-react";
 import { getTenantFromSession } from "@/lib/tenant";
 import { getPendingChanges } from "@/lib/publish";
 import { getPublicUrl } from "@/lib/oss";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { PageHeader } from "@/components/shell/page-header";
-import { LinkButton } from "@/components/ui/link-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/shell/empty-state";
@@ -51,30 +51,29 @@ export default async function PreviewPage() {
   );
 
   return (
-    <div>
+    <div className="corbel-stagger">
       <PageHeader
         eyebrow={dict.pages.products.eyebrow}
         title={t.previewTitle}
         description={t.previewDesc}
-        action={
-          <LinkButton variant="outline" size="sm" href="/products">
-            <ArrowLeft /> {t.backToProducts}
-          </LinkButton>
-        }
+        backHref="/products"
+        backLabel={dict.nav.products}
       />
 
       {nothingPending ? (
-        <EmptyState icon={Eye} title={t.previewEmpty} />
+        <CorbelLand i={0} as="div">
+          <EmptyState icon={Eye} title={t.previewEmpty} />
+        </CorbelLand>
       ) : (
         <div className="grid gap-8">
           {categories.length > 0 && (
-            <section>
+            <CorbelLand i={0} as="section">
               <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
                 {t.previewCategories}
               </h2>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {categories.map((c) => (
-                  <Card key={c.id}>
+                  <Card key={c.id} className="cb-pane border-0">
                     <CardContent className="py-4">
                       <p className="font-medium">{c.label}</p>
                       <p className="text-xs text-muted-foreground">{c.slug}</p>
@@ -86,11 +85,11 @@ export default async function PreviewPage() {
                   </Card>
                 ))}
               </div>
-            </section>
+            </CorbelLand>
           )}
 
           {products.length > 0 && (
-            <section>
+            <CorbelLand i={1} as="section">
               <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
                 {t.previewProducts}
               </h2>
@@ -102,7 +101,7 @@ export default async function PreviewPage() {
                       ? getPublicUrl(p.images[0].imagePath)
                       : null;
                   return (
-                    <Card key={p.id} className="overflow-hidden py-0">
+                    <Card key={p.id} className="cb-pane overflow-hidden border-0 py-0">
                       <div className="relative aspect-square w-full bg-muted">
                         {heroUrl ? (
                           <Image
@@ -156,20 +155,20 @@ export default async function PreviewPage() {
                   );
                 })}
               </div>
-            </section>
+            </CorbelLand>
           )}
 
           {[
             { entity: "article" as const, title: dict.history.previewArticles, rows: articles },
             { entity: "guide" as const, title: dict.history.previewGuides, rows: guides },
           ].map(
-            ({ entity, title, rows }) =>
+            ({ entity, title, rows }, idx) =>
               rows.length > 0 && (
-                <section key={entity}>
+                <CorbelLand key={entity} i={2 + idx} as="section">
                   <h2 className="mb-3 text-sm font-semibold text-muted-foreground">{title}</h2>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {rows.map((r) => (
-                      <Card key={r.id}>
+                      <Card key={r.id} className="cb-pane border-0">
                         <CardContent className="py-4">
                           <p className="font-medium">{r.titleEn}</p>
                           <p className="text-xs text-muted-foreground">{r.slug}</p>
@@ -181,7 +180,7 @@ export default async function PreviewPage() {
                       </Card>
                     ))}
                   </div>
-                </section>
+                </CorbelLand>
               ),
           )}
         </div>

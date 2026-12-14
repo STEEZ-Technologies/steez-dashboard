@@ -19,7 +19,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -141,19 +140,24 @@ export function LeadsTable({ leads, showBuyerFields, keepNew, now }: {
       ARCHIVED: t.statusArchived,
     })[s];
 
+  const statusDotColor: Record<LeadStatus, string> = {
+    NEW: "var(--cb-primary)",
+    CONTACTED: "var(--cb-sea)",
+    QUOTED: "var(--cb-warn)",
+    WON: "var(--cb-up)",
+    LOST: "var(--cb-down)",
+    ARCHIVED: "var(--cb-faint)",
+  };
+
   const statusBadge = (s: LeadStatus) => (
-    <Badge
-      variant={
-        s === "NEW" ? "default" : s === "LOST" || s === "ARCHIVED" ? "outline" : "secondary"
-      }
-      className={
-        s === "WON"
-          ? "bg-[color-mix(in_oklch,var(--chart-2)_18%,transparent)] text-[var(--chart-2)]"
-          : undefined
-      }
-    >
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-medium">
+      <span
+        className="size-2 rounded-full"
+        style={{ background: statusDotColor[s] }}
+        aria-hidden="true"
+      />
       {statusLabel(s)}
-    </Badge>
+    </span>
   );
 
   const dealDraft = (lead: LeadRow) =>
@@ -211,7 +215,7 @@ export function LeadsTable({ leads, showBuyerFields, keepNew, now }: {
 
   return (
     <div>
-      <div className="rounded-xl border bg-card">
+      <div className="cb-pane overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>

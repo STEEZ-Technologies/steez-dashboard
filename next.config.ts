@@ -89,6 +89,11 @@ const KAWADA_FRAME_HEADERS = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
 ];
 
+const KOMIBRIGHT_FRAME_HEADERS = [
+  { key: "Content-Security-Policy", value: KAWADA_LIVE_CSP.replaceAll("https://kawada.steez.digital", "https://komibright.steez.digital") },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+];
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   turbopack: {
@@ -105,6 +110,7 @@ const nextConfig: NextConfig = {
       { source: "/(.*)", headers: SECURITY_HEADERS },
       { source: "/:lang(en|zh|es)/:path*", headers: KAWADA_FRAME_HEADERS },
       { source: "/api/kawada-live/:path*", headers: KAWADA_FRAME_HEADERS },
+      { source: "/api/komibright-live/:path*", headers: KOMIBRIGHT_FRAME_HEADERS },
     ];
   },
 };

@@ -36,20 +36,20 @@ export function KawadaEnquiries({
   ];
   return (
     <div className="my-4 space-y-4">
-      <Card>
+      <Card className="cb-pane border-0">
         <CardHeader>
           <CardTitle>{t.title}</CardTitle>
           <p className="text-sm text-muted-foreground">{t.period}</p>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-lg border p-3">
-              <dt className="text-sm">{t.visits}</dt>
+            <div className="rounded-2xl bg-[var(--cb-glass-2)] p-3.5 shadow-[inset_0_0_0_1px_var(--cb-line)]">
+              <dt className="text-xs font-medium text-muted-foreground">{t.visits}</dt>
               <dd className="mt-1 text-lg font-semibold tabular-nums">{n.format(funnel.visits)}</dd>
             </div>
             {(["product", "started", "submitted"] as const).map((step) => (
-              <div key={step} className="rounded-lg border p-3">
-                <dt className="text-sm">{t[step]}</dt>
+              <div key={step} className="rounded-2xl bg-[var(--cb-glass-2)] p-3.5 shadow-[inset_0_0_0_1px_var(--cb-line)]">
+                <dt className="text-xs font-medium text-muted-foreground">{t[step]}</dt>
                 <dd className="mt-1 font-semibold tabular-nums">
                   {funnel.visits ? t.share
                     .replace("{count}", n.format(funnel[step]))
@@ -67,7 +67,7 @@ export function KawadaEnquiries({
           ) : <p className="mt-4 text-sm text-muted-foreground">{t.emptyVisits}</p>}
         </CardContent>
       </Card>
-      <Card>
+      <Card className="cb-pane border-0">
         <CardHeader>
           <CardTitle>{t.reportTitle}</CardTitle>
           <p className="text-sm text-muted-foreground">{t.reportHelp}</p>
@@ -79,15 +79,15 @@ export function KawadaEnquiries({
             <div className="flex gap-2"><dt>{t.unattributed}</dt><dd className="font-semibold">{countLink(report.unattributed, t.unattributed, { unattributed: "1" })}</dd></div>
           </dl>
           {report.total > 0 ? (
-            <div className="grid items-start gap-3 sm:grid-cols-2 2xl:grid-cols-5">
+            <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-5">
               {sections.map(({ field, title, rows, label }) => (
-                <section key={title} className="min-w-0 rounded-lg border p-3">
+                <section key={title} className="flex h-full min-w-0 flex-col rounded-2xl bg-[var(--cb-glass-2)] p-3.5 shadow-[inset_0_0_0_1px_var(--cb-line)]">
                   <h3 className="mb-2 text-sm font-semibold">{title}</h3>
                   <dl className="space-y-2 text-sm">
                     {rows.map(({ key, count }) => (
                       <div key={key === null ? "missing" : `value:${key}`} className="flex justify-between gap-2">
                         <dt className="min-w-0 break-words">{label(key)}</dt>
-                        <dd className="tabular-nums">{countLink(count, `${title} · ${label(key)}`, field === "source"
+                        <dd className="shrink-0 tabular-nums">{countLink(count, `${title} · ${label(key)}`, field === "source"
                           ? (key === null ? { unknownSource: "1" } : { source: key })
                           : { segmentField: field, ...(key === null ? { segmentMissing: "1" } : key === "" ? { segmentEmpty: "1" } : { segmentValue: key }) })}</dd>
                       </div>

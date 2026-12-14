@@ -5,6 +5,7 @@ import { getDictionary, getLocale } from "@/lib/i18n";
 import { localizedDefaults } from "@/lib/localized";
 import { documentUrl } from "@/lib/document-url";
 import { inDashboardLang } from "@/lib/document-text";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { PageHeader } from "@/components/shell/page-header";
 import { ALL_EDIT_LANGS, LanguageScope, LanguageTabs } from "@/components/shared/language-tabs";
 import { DocumentForm } from "@/components/documents/DocumentForm";
@@ -21,23 +22,25 @@ export default async function EditDocumentPage({ params }: { params: Promise<{ i
   ]);
   if (!doc) notFound();
   return (
-    <div>
-      <PageHeader title={dict.documents.editDocumentTitle} />
-      <LanguageScope langs={tenant.slug === "komibright" ? ALL_EDIT_LANGS : undefined}>
-        <LanguageTabs />
-        <DocumentForm
-          action={updateDocument.bind(null, doc.id)}
-          groups={groups.map((g) => ({ id: g.id, title: inDashboardLang(g.title, locale) }))}
-          defaultValues={{
-            groupId: doc.groupId,
-            label: localizedDefaults(doc.label),
-            filePath: doc.filePath,
-            published: doc.published,
-          }}
-          defaultUrl={documentUrl(doc.filePath, tenant.siteUrl)}
-          submitLabel={dict.actions.saveChanges}
-        />
-      </LanguageScope>
+    <div className="corbel-stagger">
+      <PageHeader title={dict.documents.editDocumentTitle} backHref="/resources/documents" backLabel={dict.documents.title} />
+      <CorbelLand i={0} as="div">
+        <LanguageScope langs={tenant.slug === "komibright" ? ALL_EDIT_LANGS : undefined}>
+          <LanguageTabs />
+          <DocumentForm
+            action={updateDocument.bind(null, doc.id)}
+            groups={groups.map((g) => ({ id: g.id, title: inDashboardLang(g.title, locale) }))}
+            defaultValues={{
+              groupId: doc.groupId,
+              label: localizedDefaults(doc.label),
+              filePath: doc.filePath,
+              published: doc.published,
+            }}
+            defaultUrl={documentUrl(doc.filePath, tenant.siteUrl)}
+            submitLabel={dict.actions.saveChanges}
+          />
+        </LanguageScope>
+      </CorbelLand>
     </div>
   );
 }

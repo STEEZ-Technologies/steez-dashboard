@@ -64,15 +64,20 @@ export function ProductImages({
           {dict.gallery.empty}
         </p>
       ) : (
-        <ul className="mb-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
-          {images.map((img, i) => (
-            <li key={img.id} className="group relative overflow-hidden rounded-lg border">
+        <ul className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {images.map((img, i) => {
+            const isCutout = img.url.includes("/images/products/photos/") || img.url.includes("/client-pants-rear-retouched");
+            return (
+            <li
+              key={img.id}
+              className="group relative overflow-hidden rounded-2xl bg-[var(--cb-primary-soft)]/55 shadow-[inset_0_0_0_1px_var(--cb-line)]"
+            >
               <Image
                 src={img.url}
                 alt={dict.gallery.altText.replace("{n}", String(i + 1))}
-                width={160}
-                height={160}
-                className="aspect-square w-full object-cover"
+                width={240}
+                height={300}
+                className={`aspect-[4/5] w-full ${isCutout ? "object-contain p-2.5" : "object-cover"}`}
                 unoptimized
               />
               <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-background/85 p-1 opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
@@ -110,7 +115,8 @@ export function ProductImages({
                 </Button>
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 

@@ -35,8 +35,8 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { AnimatePresence, motion } from "motion/react";
+import { CorbelSegmented, EXPO } from "@/components/corbel-dashboard";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/ui/link-button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -203,14 +203,14 @@ export function ProductsTable({
     }),
     [categories, t.allCategories],
   );
-  const statusItems = useMemo(
-    () => ({
-      all: t.allStatus,
-      published: t.published,
-      draft: t.draft,
-      featured: t.featured,
-      incomplete: t.incomplete,
-    }),
+  const statusPills = useMemo(
+    () => [
+      { id: "all", label: t.allStatus },
+      { id: "published", label: t.published },
+      { id: "draft", label: t.draft },
+      { id: "featured", label: t.featured },
+      { id: "incomplete", label: t.incomplete },
+    ],
     [t.allStatus, t.published, t.draft, t.featured, t.incomplete],
   );
 
@@ -281,92 +281,103 @@ export function ProductsTable({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="relative w-full sm:w-auto sm:min-w-[180px] sm:flex-1">
-          <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={t.searchPlaceholder}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            className="pl-8"
-          />
+      <div className="mb-5 flex flex-col gap-4">
+        <div className="cb-noscroll overflow-x-auto py-0.5">
+          <div className="w-max">
+            <CorbelSegmented
+              tabs
+              label={t.colStatus}
+              items={statusPills}
+              value={status}
+              onChange={setStatus}
+            />
+          </div>
         </div>
-        <Select
-          value={category}
-          onValueChange={(v) => setCategory(v ?? "all")}
-          items={categoryItems}
-        >
-          <SelectTrigger className="flex-1 sm:w-[180px] sm:flex-none">
-            <SelectValue placeholder={t.colCategory} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t.allCategories}</SelectItem>
-            {categories.map((c) => (
-              <SelectItem key={c.label} value={c.label}>
-                {c.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select
-          value={status}
-          onValueChange={(v) => setStatus(v ?? "all")}
-          items={statusItems}
-        >
-          <SelectTrigger className="flex-1 sm:w-[150px] sm:flex-none">
-            <SelectValue placeholder={t.colStatus} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t.allStatus}</SelectItem>
-            <SelectItem value="published">{t.published}</SelectItem>
-            <SelectItem value="draft">{t.draft}</SelectItem>
-            <SelectItem value="featured">{t.featured}</SelectItem>
-            <SelectItem value="incomplete">{t.incomplete}</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="relative w-full sm:max-w-[320px] sm:flex-1">
+            <span className="sr-only">{t.searchPlaceholder}</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="search"
+              placeholder={t.searchPlaceholder}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              className="h-9 w-full rounded-full bg-[var(--cb-glass-2)] pl-9 pr-3.5 text-sm shadow-[inset_0_0_0_1px_var(--cb-line-2)] backdrop-blur-md placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </label>
+          <Select
+            value={category}
+            onValueChange={(v) => setCategory(v ?? "all")}
+            items={categoryItems}
+          >
+            <SelectTrigger className="h-9 flex-1 rounded-full border-0 bg-[var(--cb-glass-2)] px-4 shadow-[inset_0_0_0_1px_var(--cb-line-2)] backdrop-blur-md sm:w-[190px] sm:flex-none">
+              <SelectValue placeholder={t.colCategory} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t.allCategories}</SelectItem>
+              {categories.map((c) => (
+                <SelectItem key={c.label} value={c.label}>
+                  {c.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Bulk action bar */}
-      {selectedIds.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2">
-          <span className="text-sm font-medium">
-            {selectedIds.length} {t.selected}
-          </span>
-          <div className="ml-auto flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={pending}
-              onClick={() => bulkSet({ published: true }, dict.actions.publish)}
-            >
-              <Eye className="size-4" /> {dict.actions.publish}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={pending}
-              onClick={() => bulkSet({ published: false }, dict.actions.unpublish)}
-            >
-              <EyeOff className="size-4" /> {dict.actions.unpublish}
-            </Button>
-            <Button
-              variant="destructive"
-              size="sm"
-              disabled={pending}
-              onClick={() => setBulkDeleteOpen(true)}
-            >
-              <Trash2 className="size-4" /> {dict.actions.delete}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSelected(new Set())}
-            >
-              {dict.actions.clear}
-            </Button>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {selectedIds.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -6, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.99, transition: { duration: 0.16 } }}
+            transition={{ duration: 0.3, ease: EXPO }}
+            className="cb-pane mb-3 flex flex-wrap items-center gap-2 rounded-2xl px-4 py-2.5"
+          >
+            <span className="text-sm font-semibold">
+              {selectedIds.length} {t.selected}
+            </span>
+            <div className="ml-auto flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full"
+                disabled={pending}
+                onClick={() => bulkSet({ published: true }, dict.actions.publish)}
+              >
+                <Eye className="size-4" /> {dict.actions.publish}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full"
+                disabled={pending}
+                onClick={() => bulkSet({ published: false }, dict.actions.unpublish)}
+              >
+                <EyeOff className="size-4" /> {dict.actions.unpublish}
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                className="rounded-full"
+                disabled={pending}
+                onClick={() => setBulkDeleteOpen(true)}
+              >
+                <Trash2 className="size-4" /> {dict.actions.delete}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="rounded-full"
+                onClick={() => setSelected(new Set())}
+              >
+                {dict.actions.clear}
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {!reorderable && (
         <p className="mb-2 text-xs text-muted-foreground">
@@ -374,7 +385,7 @@ export function ProductsTable({
         </p>
       )}
 
-      <div className="rounded-xl border bg-card">
+      <div className="cb-pane overflow-hidden">
         <DndContext
           id="products-dnd"
           sensors={sensors}
@@ -511,13 +522,12 @@ function CompletenessChip({ c }: { c: Completeness }) {
   if (c.missing.length === 0) return null;
   const gaps = c.missing.map((m) => dict.products.gaps[m.key]).join(", ");
   return (
-    <Badge
-      variant="outline"
-      className="tabular-nums text-muted-foreground"
+    <span
+      className="inline-flex items-center rounded-full bg-[var(--cb-well)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground"
       title={`${dict.products.missing}: ${gaps}`}
     >
       {c.done}/{c.total}
-    </Badge>
+    </span>
   );
 }
 
@@ -582,14 +592,14 @@ function ProductTableRow({
         </button>
       </TableCell>
       <TableCell>
-        <div className="flex size-9 items-center justify-center overflow-hidden rounded-md bg-muted">
+        <div className="flex size-10 items-center justify-center overflow-hidden rounded-xl bg-[var(--cb-well)]">
           {p.imageUrl ? (
             <Image
               src={p.imageUrl}
               alt=""
-              width={36}
-              height={36}
-              className="size-9 object-cover"
+              width={40}
+              height={40}
+              className="size-10 object-cover"
               unoptimized
             />
           ) : (
@@ -598,16 +608,25 @@ function ProductTableRow({
         </div>
       </TableCell>
       <TableCell className="whitespace-normal font-medium">
-        <Link href={`/products/${p.id}/edit`} className="hover:underline">
+        <Link href={`/products/${p.id}/edit`} className="font-semibold hover:underline">
           {p.name}
         </Link>
         {/* Model and status, which have their own columns from sm up. */}
-        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-normal text-muted-foreground sm:hidden">
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-normal text-muted-foreground sm:hidden">
           <span>{p.model}</span>
-          <Badge variant={p.published ? "default" : "outline"}>
+          <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+            <span
+              className="size-2 rounded-full"
+              style={{ background: p.published ? "var(--cb-up)" : "var(--cb-faint)" }}
+              aria-hidden="true"
+            />
             {p.published ? dict.products.published : dict.products.draft}
-          </Badge>
-          {p.featured && <Badge variant="secondary">{dict.products.featured}</Badge>}
+          </span>
+          {p.featured && (
+            <span className="rounded-full bg-[var(--cb-primary-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cb-primary-ink)]">
+              {dict.products.featured}
+            </span>
+          )}
           <CompletenessChip c={p.completeness} />
         </div>
       </TableCell>
@@ -616,11 +635,20 @@ function ProductTableRow({
         {p.categoryLabel ?? "—"}
       </TableCell>
       <TableCell className="hidden sm:table-cell">
-        <div className="flex gap-1.5">
-          {p.featured && <Badge variant="secondary">{dict.products.featured}</Badge>}
-          <Badge variant={p.published ? "default" : "outline"}>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-medium">
+            <span
+              className="size-2 rounded-full"
+              style={{ background: p.published ? "var(--cb-up)" : "var(--cb-faint)" }}
+              aria-hidden="true"
+            />
             {p.published ? dict.products.published : dict.products.draft}
-          </Badge>
+          </span>
+          {p.featured && (
+            <span className="rounded-full bg-[var(--cb-primary-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--cb-primary-ink)]">
+              {dict.products.featured}
+            </span>
+          )}
           <CompletenessChip c={p.completeness} />
         </div>
       </TableCell>

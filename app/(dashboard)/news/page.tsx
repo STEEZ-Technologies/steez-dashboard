@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { getPublishState } from "@/lib/publish";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { PublishBanner } from "@/components/shell/publish-banner";
 import { PageHeader } from "@/components/shell/page-header";
 import { LinkButton } from "@/components/ui/link-button";
@@ -43,7 +44,7 @@ export default async function NewsPage() {
   }));
 
   return (
-    <div>
+    <div className="corbel-stagger space-y-6">
       <PublishBanner
         pendingCount={publishState.pendingCount}
         configured={publishState.configured}
@@ -59,9 +60,11 @@ export default async function NewsPage() {
           </LinkButton>
         }
       />
-      <ArticlesTable articles={rows} companyLabel={tenant.slug === "kawada" ? "Company" : undefined} />
+      <CorbelLand i={0} as="section" className="cb-pane overflow-hidden p-4 sm:p-5">
+        <ArticlesTable articles={rows} companyLabel={tenant.slug === "kawada" ? "Company" : undefined} />
+      </CorbelLand>
 
-      <section className="mt-10">
+      <CorbelLand i={1} as="section" className="cb-pane overflow-hidden p-4 sm:p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold tracking-tight">{dict.newsEvents.title}</h2>
@@ -74,7 +77,7 @@ export default async function NewsPage() {
           </LinkButton>
         </div>
         <EventsTable events={eventRows} />
-      </section>
+      </CorbelLand>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { getDictionary } from "@/lib/i18n";
 import { localizedDefaults } from "@/lib/localized";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { PageHeader } from "@/components/shell/page-header";
 import { ALL_EDIT_LANGS, LanguageScope, LanguageTabs } from "@/components/shared/language-tabs";
 import { DocumentGroupForm } from "@/components/documents/DocumentGroupForm";
@@ -18,16 +19,18 @@ export default async function EditDocumentGroupPage({ params }: { params: Promis
   ]);
   if (!group) notFound();
   return (
-    <div>
-      <PageHeader title={dict.documents.editGroupTitle} />
-      <LanguageScope langs={tenant.slug === "komibright" ? ALL_EDIT_LANGS : undefined}>
-        <LanguageTabs />
-        <DocumentGroupForm
-          action={updateDocumentGroup.bind(null, group.id)}
-          submitLabel={dict.actions.saveChanges}
-          defaultValues={{ section: group.section, title: localizedDefaults(group.title) }}
-        />
-      </LanguageScope>
+    <div className="corbel-stagger">
+      <PageHeader title={dict.documents.editGroupTitle} backHref="/resources/documents" backLabel={dict.documents.title} />
+      <CorbelLand i={0} as="div">
+        <LanguageScope langs={tenant.slug === "komibright" ? ALL_EDIT_LANGS : undefined}>
+          <LanguageTabs />
+          <DocumentGroupForm
+            action={updateDocumentGroup.bind(null, group.id)}
+            submitLabel={dict.actions.saveChanges}
+            defaultValues={{ section: group.section, title: localizedDefaults(group.title) }}
+          />
+        </LanguageScope>
+      </CorbelLand>
     </div>
   );
 }

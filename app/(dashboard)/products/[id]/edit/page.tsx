@@ -7,6 +7,7 @@ import { formatSpecsText } from "@/lib/specs";
 import { getPublicUrl } from "@/lib/oss";
 import { updateProduct } from "../../actions";
 import { PageHeader } from "@/components/shell/page-header";
+import { CorbelLand } from "@/components/corbel-dashboard";
 import { LinkButton } from "@/components/ui/link-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProductImages, type GalleryImage } from "@/components/products/product-images";
@@ -96,13 +97,15 @@ export default async function EditProductPage({
   }));
 
   return (
-    <div>
+    <div className="corbel-stagger">
       <PageHeader
         eyebrow="Catalog"
         title={kawada ? product.name : "Edit product"}
         description={product.model}
+        backHref="/products"
+        backLabel="Products"
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {tenant.siteUrl && (
               <LinkButton
                 variant="outline"
@@ -126,89 +129,98 @@ export default async function EditProductPage({
       <LanguageScope langs={lean ? ALL_EDIT_LANGS : kawada ? ["en", "zh", "es"] : undefined}>
         <LanguageTabs />
         <ProductTabs initialTab={tab} kawada={kawada}>
-          <CompletenessBar completeness={completeness} />
-          <ProductForm
-            action={updateProduct.bind(null, product.id)}
-            categories={categories}
-            submitLabel="Save changes"
-            lean={lean}
-            kawada={kawada}
-            defaultImageUrl={product.imagePath ? getPublicUrl(product.imagePath) : undefined}
-            defaultValues={{
-              slug: product.slug,
-              model: product.model,
-              name: product.name,
-              nameZh: product.nameZh ?? "",
-              description: product.description ?? "",
-              descriptionZh: product.descriptionZh ?? "",
-              i18n: readProductI18n(product.i18n),
-              imagePath: product.imagePath ?? "",
-              categoryId: product.categoryId ?? "none",
-              specsText: formatSpecsText(product.specs),
-              kind: product.kind,
-              useCases: product.useCases,
-              featured: product.featured,
-              published: product.published,
-              fit: product.fit
-                ? {
-                    litresPerDay: product.fit.litresPerDay,
-                    minBar: product.fit.minBar,
-                    sources: product.fit.sources,
-                    dispensing: product.fit.dispensing,
-                    powered: product.fit.powered,
-                  }
-                : null,
-            }}
-          />
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <CorbelLand i={0} as="div" className="min-w-0 space-y-6">
+              <ProductForm
+                action={updateProduct.bind(null, product.id)}
+                categories={categories}
+                submitLabel="Save changes"
+                lean={lean}
+                kawada={kawada}
+                defaultImageUrl={product.imagePath ? getPublicUrl(product.imagePath) : undefined}
+                defaultValues={{
+                  slug: product.slug,
+                  model: product.model,
+                  name: product.name,
+                  nameZh: product.nameZh ?? "",
+                  description: product.description ?? "",
+                  descriptionZh: product.descriptionZh ?? "",
+                  i18n: readProductI18n(product.i18n),
+                  imagePath: product.imagePath ?? "",
+                  categoryId: product.categoryId ?? "none",
+                  specsText: formatSpecsText(product.specs),
+                  kind: product.kind,
+                  useCases: product.useCases,
+                  featured: product.featured,
+                  published: product.published,
+                  fit: product.fit
+                    ? {
+                        litresPerDay: product.fit.litresPerDay,
+                        minBar: product.fit.minBar,
+                        sources: product.fit.sources,
+                        dispensing: product.fit.dispensing,
+                        powered: product.fit.powered,
+                      }
+                    : null,
+                }}
+              />
 
-          {lean && (
-            <ProductTabPanel tab="basics">
-              <Card className="mt-6 max-w-2xl">
-                <CardHeader>
-                  <CardTitle>Suited to — extra labels</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ProductApplications productId={product.id} items={applications} />
-                </CardContent>
-              </Card>
-            </ProductTabPanel>
-          )}
+              {lean && (
+                <ProductTabPanel tab="basics">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Suited to — extra labels</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ProductApplications productId={product.id} items={applications} />
+                    </CardContent>
+                  </Card>
+                </ProductTabPanel>
+              )}
 
-          {!kawada && <ProductTabPanel tab="specs">
-            <Card className="mt-6 max-w-2xl">
-              <CardHeader>
-                <CardTitle>Box contents</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ProductContent productId={product.id} items={contents} />
-              </CardContent>
-            </Card>
-          </ProductTabPanel>}
+              {!kawada && (
+                <ProductTabPanel tab="specs">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Box contents</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ProductContent productId={product.id} items={contents} />
+                    </CardContent>
+                  </Card>
+                </ProductTabPanel>
+              )}
 
-          <ProductTabPanel tab="media" className="grid max-w-2xl gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Gallery</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ProductImages productId={product.id} images={gallery} />
-              </CardContent>
-            </Card>
+              <ProductTabPanel tab="media" className="grid gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Gallery</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ProductImages productId={product.id} images={gallery} />
+                  </CardContent>
+                </Card>
 
-            {!kawada && <Card>
-              <CardHeader>
-                <CardTitle>3D models</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ProductModels3D productId={product.id} models={models3d} />
-              </CardContent>
-            </Card>}
+                {!kawada && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>3D models</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ProductModels3D productId={product.id} models={models3d} />
+                    </CardContent>
+                  </Card>
+                )}
+              </ProductTabPanel>
+            </CorbelLand>
 
-          </ProductTabPanel>
+            <CorbelLand i={1} as="div" className="min-w-0 space-y-5 xl:sticky xl:top-20">
+              <CompletenessBar completeness={completeness} />
+              <HistoryCard entity="product" id={product.id} />
+            </CorbelLand>
+          </div>
         </ProductTabs>
       </LanguageScope>
-
-      <HistoryCard entity="product" id={product.id} />
     </div>
   );
 }

@@ -68,7 +68,6 @@ export function ViewsClicksChart({
       <AreaChart data={chartData} style={{ height, aspectRatio: "auto" }}>
         <Grid horizontal />
         <Area
-          animate={false}
           dataKey="views"
           curve={curveMonotoneX}
           stroke="var(--chart-1)"
@@ -77,7 +76,6 @@ export function ViewsClicksChart({
           strokeWidth={2}
         />
         <Area
-          animate={false}
           dataKey="clicks"
           curve={curveMonotoneX}
           stroke="var(--chart-2)"

@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { guideInputSchema } from "@/lib/validation";
 import { logAudit } from "@/lib/audit";
 import { captureRevision } from "@/lib/revisions";
+import { contentReturnPath } from "@/lib/komibright-content-return";
 
 function extractGuideExtras(formData: FormData) {
   const reader = (formData.get("reader") as string | null) ?? "BOTH";
@@ -49,7 +50,8 @@ export async function createGuide(
     detail: created.titleEn,
   });
   revalidatePath("/resources");
-  redirect("/resources?flash=" + encodeURIComponent("Guide created"));
+  revalidatePath("/website/komibright/information");
+  redirect((await contentReturnPath(tenantId, "resources")) + "?flash=" + encodeURIComponent("Guide created"));
 }
 
 export async function updateGuide(
@@ -81,7 +83,8 @@ export async function updateGuide(
     detail: parsed.data.titleEn,
   });
   revalidatePath("/resources");
-  redirect("/resources?flash=" + encodeURIComponent("Guide updated"));
+  revalidatePath("/website/komibright/information");
+  redirect((await contentReturnPath(tenantId, "resources")) + "?flash=" + encodeURIComponent("Guide updated"));
 }
 
 export async function deleteGuide(id: string) {
@@ -90,6 +93,7 @@ export async function deleteGuide(id: string) {
   await prisma.guide.deleteMany({ where: { id, tenantId } });
   await logAudit({ action: "guide.delete", entity: "guide", entityId: id });
   revalidatePath("/resources");
+  revalidatePath("/website/komibright/information");
 }
 
 export async function moveGuide(id: string, direction: "up" | "down") {
@@ -114,6 +118,7 @@ export async function moveGuide(id: string, direction: "up" | "down") {
   ]);
 
   revalidatePath("/resources");
+  revalidatePath("/website/komibright/information");
 }
 
 export async function reorderGuides(orderedIds: string[]) {
@@ -130,4 +135,5 @@ export async function reorderGuides(orderedIds: string[]) {
   );
   await logAudit({ action: "guide.reorder", entity: "guide" });
   revalidatePath("/resources");
+  revalidatePath("/website/komibright/information");
 }
