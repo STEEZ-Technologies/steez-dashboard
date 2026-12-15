@@ -94,7 +94,7 @@ export function LiveSplitEditor({
   const [fullscreen, setFullscreen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [frameReady, setFrameReady] = useState(false);
-  const [kind, setKind] = useState<"navigate" | "copy" | "media">("copy");
+  const [kind, setKind] = useState<"navigate" | "copy" | "media">("navigate");
   const kindRef = useRef<"navigate" | "copy" | "media">(kind);
   useEffect(() => {
     kindRef.current = kind;

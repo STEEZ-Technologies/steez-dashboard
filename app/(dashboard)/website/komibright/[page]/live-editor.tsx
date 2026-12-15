@@ -101,7 +101,7 @@ export function KomibrightLiveEditor({
   const [frameReady, setFrameReady] = useState(false);
   const [textSlots, setTextSlots] = useState<TextSlot[]>([]);
   const [mediaSlots, setMediaSlots] = useState<MediaSlot[]>([]);
-  const [kind, setKind] = useState<"navigate" | "copy" | "media">("copy");
+  const [kind, setKind] = useState<"navigate" | "copy" | "media">("navigate");
   const kindRef = useRef<"navigate" | "copy" | "media">(kind);
   useEffect(() => {
     kindRef.current = kind;
