@@ -64,7 +64,31 @@ export function isItemActive(pathname: string, item: NavItem): boolean {
   return [item.href, ...(item.activeFor ?? [])].some((h) => isActive(pathname, h));
 }
 
+const ZH_NAV_LABELS: Record<string, string> = {
+  "/": "概览",
+  "/leads": "询盘",
+  "/products": "产品",
+  "/categories": "分类",
+  "/news": "新闻",
+  "/resources": "资源",
+  "/homepage": "首页",
+  "/company": "公司",
+  "/team": "团队",
+  "/settings": "设置",
+  "/help": "帮助",
+  "/admin": "工作区",
+};
+
+function localizeItems(items: NavItem[], locale: string): NavItem[] {
+  if (locale !== "zh") return items;
+  return items.map((item) => ({
+    ...item,
+    label: ZH_NAV_LABELS[item.href] ?? item.label,
+  }));
+}
+
 export function workspaceNav(tenantSlug: string, locale: string): NavItem[] {
+  const base = localizeItems(NAV_ITEMS, locale);
   if (tenantSlug === "komibright") {
     const google: NavItem = {
       href: "/google",
@@ -79,9 +103,9 @@ export function workspaceNav(tenantSlug: string, locale: string): NavItem[] {
       icon: Globe,
       group: "Catalog",
     };
-    return NAV_ITEMS.flatMap((item) => item.group !== "Catalog" ? item.href === "/leads" ? [item, google] : [item] : item.href === "/products" ? [website, item] : []);
+    return base.flatMap((item) => item.group !== "Catalog" ? item.href === "/leads" ? [item, google] : [item] : item.href === "/products" ? [website, item] : []);
   }
-  if (tenantSlug !== "kawada") return NAV_ITEMS;
+  if (tenantSlug !== "kawada") return base;
   const kawadaCatalog: NavItem[] = [
     {
       href: "/website/home",
@@ -98,7 +122,7 @@ export function workspaceNav(tenantSlug: string, locale: string): NavItem[] {
       group: "Catalog",
     },
   ];
-  return NAV_ITEMS.flatMap((item) =>
+  return base.flatMap((item) =>
     item.group !== "Catalog"
       ? [item]
       : item.href === "/products"

@@ -16,6 +16,7 @@ import { LanguageSwitcher } from "@/components/shell/language-switcher";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { signOutAction } from "@/app/(dashboard)/actions";
 import { workspaceNav, isItemActive } from "@/components/shell/nav-items";
+import { useT } from "@/lib/i18n/provider";
 import {
   useCallback,
   useEffect,
@@ -915,6 +916,8 @@ function KpiTile({
   children: ReactNode;
   featured?: boolean;
 }) {
+  const { locale } = useT();
+  const zh = locale === "zh";
   return (
     <motion.article
       className={`cb-tile cb-${tone} grid min-w-0 gap-3 px-5 pb-4 pt-[18px] max-sm:gap-2 max-sm:p-3.5 ${featured ? "min-h-40 sm:min-h-44" : ""}`}
@@ -940,7 +943,7 @@ function KpiTile({
             {delta !== null ? (
               <>
                 <Delta v={delta} points={points} />
-                <span className="max-sm:hidden">vs prior period</span>
+                <span className="max-sm:hidden">{zh ? "较上期" : "vs prior period"}</span>
               </>
             ) : (
               <span className="opacity-65">—</span>
@@ -992,13 +995,15 @@ export function CorbelKpis({
   featured?: boolean;
 }) {
   const router = useRouter();
+  const { locale } = useT();
+  const zh = locale === "zh";
   const go = (href: string) => {
     router.push(href);
   };
 
   return (
     <section
-      aria-label="Key figures"
+      aria-label={zh ? "核心指标" : "Key figures"}
       className="mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4"
     >
       <KpiTile
@@ -1009,7 +1014,7 @@ export function CorbelKpis({
         value={pageViews.value}
         format={num}
         delta={pageViews.delta === null ? null : pageViews.delta / 100}
-        more="Explore traffic"
+        more={zh ? "查看流量" : "Explore traffic"}
         onMore={() => go("/")}
         featured={featured}
       >
@@ -1024,7 +1029,7 @@ export function CorbelKpis({
         value={productViews.value}
         format={num}
         delta={productViews.delta === null ? null : productViews.delta / 100}
-        more="See products"
+        more={zh ? "查看产品" : "See products"}
         onMore={() => go("/products")}
         featured={featured}
       >
@@ -1039,7 +1044,7 @@ export function CorbelKpis({
         value={productClicks.value}
         format={num}
         delta={productClicks.delta === null ? null : productClicks.delta / 100}
-        more="See products"
+        more={zh ? "查看产品" : "See products"}
         onMore={() => go("/products")}
         featured={featured}
       >
@@ -1055,7 +1060,7 @@ export function CorbelKpis({
         format={(n: number) => `${n.toFixed(1)}%`}
         delta={ctr.delta === null ? null : ctr.delta / 100}
         points
-        more="Explore analytics"
+        more={zh ? "查看分析" : "Explore analytics"}
         onMore={() => go("/")}
         featured={featured}
       >
@@ -1346,7 +1351,7 @@ export function CorbelWorkspace({
               <button
                 type="button"
                 onClick={() => navigateTo("/")}
-                aria-label="Overview"
+                aria-label={locale === "zh" ? "概览" : "Overview"}
                 aria-current={pathname === "/" ? "page" : undefined}
                 className="cb-dock-btn lg:hidden"
               >
@@ -1357,8 +1362,12 @@ export function CorbelWorkspace({
                 onClick={() => navigateTo("/leads")}
                 aria-label={
                   newLeadCount > 0
-                    ? `Enquiries, ${newLeadCount} new`
-                    : "Enquiries"
+                    ? locale === "zh"
+                      ? `询盘，${newLeadCount} 条新消息`
+                      : `Enquiries, ${newLeadCount} new`
+                    : locale === "zh"
+                      ? "询盘"
+                      : "Enquiries"
                 }
                 aria-current={pathname.startsWith("/leads") ? "page" : undefined}
                 className="cb-dock-btn lg:hidden"
@@ -1403,7 +1412,7 @@ export function CorbelWorkspace({
                 type="button"
                 className="cb-dock-btn lg:hidden"
                 onClick={() => setMenu((o) => !o)}
-                aria-label="More pages"
+                aria-label={locale === "zh" ? "更多页面" : "More pages"}
                 aria-expanded={menu}
               >
                 <MoreHorizontal size={18} aria-hidden="true" />
@@ -1419,7 +1428,13 @@ export function CorbelWorkspace({
                 className="cb-dock-btn max-lg:hidden"
                 onClick={(e) => toggleThemeFromDock(e.currentTarget)}
                 aria-label={
-                  dark ? "Switch to light theme" : "Switch to dark theme"
+                  dark
+                    ? locale === "zh"
+                      ? "切换到浅色主题"
+                      : "Switch to light theme"
+                    : locale === "zh"
+                      ? "切换到深色主题"
+                      : "Switch to dark theme"
                 }
               >
                 <motion.span
@@ -1435,17 +1450,17 @@ export function CorbelWorkspace({
                     <Moon size={18} aria-hidden="true" />
                   )}
                 </motion.span>
-                <span className="cb-tipr">Theme</span>
+                <span className="cb-tipr">{locale === "zh" ? "主题" : "Theme"}</span>
               </button>
 
               <button
                 type="button"
                 className="cb-dock-btn"
                 onClick={() => signOutAction(tenantSlug)}
-                aria-label="Sign out"
+                aria-label={locale === "zh" ? "退出登录" : "Sign out"}
               >
                 <LogOut size={17} aria-hidden="true" />
-                <span className="cb-tipr">Sign out</span>
+                <span className="cb-tipr">{locale === "zh" ? "退出登录" : "Sign out"}</span>
               </button>
             </motion.nav>
           </div>
@@ -1579,7 +1594,13 @@ export function CorbelWorkspace({
                           <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
                             <span className="truncate">{tenantName}</span>
                             <span>·</span>
-                            <span className="shrink-0 capitalize">{role.toLowerCase()}</span>
+                            <span className="shrink-0 capitalize">
+                              {locale === "zh"
+                                ? role === "OWNER"
+                                  ? "管理员"
+                                  : "编辑"
+                                : role.toLowerCase()}
+                            </span>
                           </p>
                         </div>
                       </div>
@@ -1595,7 +1616,7 @@ export function CorbelWorkspace({
                           className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors hover:bg-[var(--cb-well)]"
                         >
                           <Settings size={15} className="text-muted-foreground" aria-hidden="true" />
-                          Settings
+                          {locale === "zh" ? "设置" : "Settings"}
                         </button>
                         <button
                           type="button"
@@ -1607,7 +1628,7 @@ export function CorbelWorkspace({
                           className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors hover:bg-[var(--cb-well)]"
                         >
                           <Users size={15} className="text-muted-foreground" aria-hidden="true" />
-                          Team
+                          {locale === "zh" ? "团队" : "Team"}
                         </button>
                         <button
                           type="button"
@@ -1619,7 +1640,7 @@ export function CorbelWorkspace({
                           className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors hover:bg-[var(--cb-well)]"
                         >
                           <CircleHelp size={15} className="text-muted-foreground" aria-hidden="true" />
-                          Help
+                          {locale === "zh" ? "帮助" : "Help"}
                         </button>
                         <button
                           type="button"
@@ -1636,7 +1657,13 @@ export function CorbelWorkspace({
                             ) : (
                               <Moon size={15} className="text-muted-foreground" aria-hidden="true" />
                             )}
-                            {dark ? "Light mode" : "Dark mode"}
+                            {dark
+                              ? locale === "zh"
+                                ? "浅色模式"
+                                : "Light mode"
+                              : locale === "zh"
+                                ? "深色模式"
+                                : "Dark mode"}
                           </span>
                         </button>
                       </div>
@@ -1653,7 +1680,7 @@ export function CorbelWorkspace({
                         className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium text-[var(--cb-down)] transition-colors hover:bg-[var(--cb-down-soft)]"
                       >
                         <LogOut size={15} aria-hidden="true" />
-                        Sign out
+                        {locale === "zh" ? "退出登录" : "Sign out"}
                       </button>
                     </motion.div>
                   )}

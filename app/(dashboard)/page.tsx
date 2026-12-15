@@ -158,7 +158,22 @@ export default async function OverviewPage({
 
   return (
     <div className="corbel-overview">
-      {isDemo && <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm"><span><strong>Demo preview</strong> · Sample figures, not customer data</span><Link href="/?demo=0" className="font-semibold underline underline-offset-4">View live data</Link></div>}
+      {isDemo && (
+        <div className="cb-pane mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm">
+          <span>
+            <strong>{locale === "zh" ? "演示预览" : "Demo preview"}</strong> ·{" "}
+            {locale === "zh"
+              ? "示例数据，非真实客户数据"
+              : "Sample figures, not customer data"}
+          </span>
+          <Link
+            href="/?demo=0"
+            className="rounded-full bg-[var(--cb-primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--cb-primary-ink)] transition-opacity hover:opacity-85"
+          >
+            {locale === "zh" ? "查看实时数据" : "View live data"}
+          </Link>
+        </div>
+      )}
       <PublishBanner
         pendingCount={publishState.pendingCount}
         configured={publishState.configured}
@@ -268,7 +283,7 @@ export default async function OverviewPage({
 
       {isDemo && funnel && (
         <CorbelLand i={4} as="div" className="my-4">
-          <Card><CardHeader><CardTitle>{dict.enquiryAnalytics.title}</CardTitle><p className="text-sm text-muted-foreground">Sample enquiry journey</p></CardHeader><CardContent><dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{(["visits", "product", "started", "submitted"] as const).map(step => <div key={step} className="rounded-xl bg-[var(--cb-well)] p-3.5"><dt className="text-sm text-muted-foreground">{dict.enquiryAnalytics[step]}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{funnel[step].toLocaleString(locale)}</dd></div>)}</dl></CardContent></Card>
+          <Card><CardHeader><CardTitle>{dict.enquiryAnalytics.title}</CardTitle><p className="text-sm text-muted-foreground">{locale === "zh" ? "示例询盘转化漏斗" : "Sample enquiry journey"}</p></CardHeader><CardContent><dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{(["visits", "product", "started", "submitted"] as const).map(step => <div key={step} className="rounded-xl bg-[var(--cb-well)] p-3.5"><dt className="text-sm text-muted-foreground">{dict.enquiryAnalytics[step]}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{funnel[step].toLocaleString(locale)}</dd></div>)}</dl></CardContent></Card>
         </CorbelLand>
       )}
       {!isDemo && funnel && enquiryReport && (
