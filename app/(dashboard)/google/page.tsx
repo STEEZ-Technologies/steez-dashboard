@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { TriangleAlert } from "lucide-react";
 import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/shell/page-header";
@@ -27,12 +28,21 @@ export default async function GoogleAnalyticsPage({ searchParams }: { searchPara
 
   return <div className="corbel-stagger">
     <PageHeader eyebrow="KomiBright · Search & traffic" title="Google Analytics" description="GA4 traffic and Google Search Console performance, read-only." />
-    <div className="mt-6 grid gap-6">
-      {configurationError && !connection && <p className="rounded-2xl bg-amber-50/80 px-5 py-4 text-sm text-amber-900">{configurationError}</p>}
+    <div className="mt-5 grid gap-5">
+      {configurationError && !connection && (
+        <div className="flex items-center gap-2.5 rounded-2xl bg-[var(--cb-warn-soft)] px-4 py-3 text-sm font-medium text-[var(--cb-warn)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--cb-warn)_24%,transparent)]">
+          <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
+          <span>{configurationError}</span>
+        </div>
+      )}
       <CorbelLand i={0} as="div">
         <GoogleIntegration connected={Boolean(connection)} email={connection?.googleEmail} canManage={session.role === "OWNER"} initialError={oauthError} />
       </CorbelLand>
-      {query.connected === "1" && <p role="status" className="text-sm text-emerald-800">Google account connected. Choose KomiBright properties below.</p>}
+      {query.connected === "1" && (
+        <p role="status" className="text-sm font-medium text-[var(--cb-up)]">
+          Google account connected. Choose KomiBright properties below.
+        </p>
+      )}
     </div>
   </div>;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, ExternalLink, LoaderCircle, RefreshCw, Unplug } from "lucide-react";
+import { BarChart3, Check, ExternalLink, LoaderCircle, RefreshCw, Search, ShieldCheck, Unplug } from "lucide-react";
 
 type GoogleOptions = {
   properties: Array<{ id: string; name: string; account: string }>;
@@ -50,7 +50,10 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
     }
   }, [connected]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const id = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(id);
+  }, [load]);
 
   async function save() {
     setBusy(true);
@@ -81,40 +84,86 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
   }
 
   if (!connected) return (
-    <section className="rounded-3xl bg-white/65 p-6 shadow-[0_18px_60px_-38px_rgba(32,52,112,.32)] backdrop-blur-xl sm:p-9">
-      <div className="max-w-2xl">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[.18em] text-muted-foreground">Read-only connection</p>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Search visibility and site traffic, together.</h2>
-        <p className="mt-3 max-w-xl leading-7 text-muted-foreground">Connect KomiBright’s Google account to bring GA4 traffic and Search Console performance into this dashboard. Dashboard access stays read-only.</p>
-        <p className="mt-4 text-xs leading-5 text-muted-foreground">Requested Google access: Analytics reports, Search Console reports, and Google account email for connection status.</p>
-        {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
-        {canManage ? <a href="/api/google/connect" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-105">Connect Google <ExternalLink className="size-4" /></a> : <p className="mt-6 text-sm text-muted-foreground">Workspace owner must connect this account.</p>}
+    <section className="cb-pane rounded-[24px] p-6 backdrop-blur-xl sm:p-8">
+      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cb-primary-soft)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[.14em] text-[var(--cb-primary-ink)]">
+            <ShieldCheck className="size-3.5" aria-hidden="true" />
+            Read-only connection
+          </span>
+          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Search visibility and site traffic, together.
+          </h2>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Connect KomiBright’s Google account to bring GA4 traffic and Search Console performance into this dashboard. Access stays strictly read-only.
+          </p>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground/80">
+            Requested scopes: Analytics reports, Search Console reports, and Google account email for connection status.
+          </p>
+          {error && <p role="alert" className="mt-4 text-sm text-[var(--cb-down)]">{error}</p>}
+          {canManage ? (
+            <a
+              href="/api/google/connect"
+              className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+            >
+              Connect Google
+              <ExternalLink className="size-4" aria-hidden="true" />
+            </a>
+          ) : (
+            <p className="mt-6 text-sm text-muted-foreground">Workspace owner must connect this account.</p>
+          )}
+        </div>
+
+        <div className="grid gap-3">
+          <div className="flex items-start gap-3.5 rounded-2xl bg-[var(--cb-glass-2)] p-4 shadow-[inset_0_0_0_1px_var(--cb-line)]">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--cb-primary-soft)] text-[var(--cb-primary-ink)]">
+              <BarChart3 className="size-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-foreground">Google Analytics (GA4)</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                30-day active users, sessions, and page views pulled directly from your property.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3.5 rounded-2xl bg-[var(--cb-glass-2)] p-4 shadow-[inset_0_0_0_1px_var(--cb-line)]">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--cb-primary-soft)] text-[var(--cb-primary-ink)]">
+              <Search className="size-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-foreground">Google Search Console</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                Clicks, impressions, CTR, average rank, and top organic search queries.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
 
-  return <div className="space-y-7">
-    <section className="rounded-3xl bg-white/65 p-6 shadow-[0_18px_60px_-38px_rgba(32,52,112,.32)] backdrop-blur-xl sm:p-8">
+  return <div className="space-y-6">
+    <section className="cb-pane rounded-[24px] p-6 backdrop-blur-xl sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[.18em] text-muted-foreground">Connected Google account</p>
-          <h2 className="text-xl font-semibold tracking-tight">{email}</h2>
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-[.16em] text-muted-foreground">Connected Google account</p>
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">{email}</h2>
           <p className="mt-1 text-sm text-muted-foreground">Read-only reporting access</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => void load()} disabled={busy} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/80 px-4 text-sm font-medium shadow-sm disabled:opacity-50"><RefreshCw className={`size-4 ${busy ? "animate-spin" : ""}`} /> Refresh</button>
-          {canManage && <button onClick={() => void disconnect()} disabled={busy} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/80 px-4 text-sm font-medium text-muted-foreground shadow-sm disabled:opacity-50"><Unplug className="size-4" /> Disconnect</button>}
+          <button onClick={() => void load()} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--cb-glass-2)] px-4 text-sm font-semibold text-foreground shadow-[inset_0_0_0_1px_var(--cb-line-2)] transition-colors hover:bg-[var(--cb-glass-3)] disabled:opacity-50"><RefreshCw className={`size-4 ${busy ? "animate-spin" : ""}`} /> Refresh</button>
+          {canManage && <button onClick={() => void disconnect()} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--cb-glass-2)] px-4 text-sm font-semibold text-muted-foreground shadow-[inset_0_0_0_1px_var(--cb-line-2)] transition-colors hover:bg-[var(--cb-glass-3)] hover:text-foreground disabled:opacity-50"><Unplug className="size-4" /> Disconnect</button>}
         </div>
       </div>
-      <div className="mt-7 grid gap-4 md:grid-cols-2">
-        <label className="grid gap-2 text-sm font-medium">GA4 property
-          <select value={property} onChange={(event) => setProperty(event.target.value)} disabled={!canManage || busy} className="h-11 rounded-xl bg-white/90 px-3 shadow-inner outline-none focus:ring-2 focus:ring-primary/30">
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <label className="grid gap-1.5 text-xs font-semibold text-muted-foreground">GA4 property
+          <select value={property} onChange={(event) => setProperty(event.target.value)} disabled={!canManage || busy} className="h-10 rounded-full bg-[var(--cb-glass-2)] px-3.5 text-sm font-normal text-foreground shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none focus:ring-2 focus:ring-ring">
             <option value="">Choose GA4 property</option>
             {(options?.properties ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} · {item.account}</option>)}
           </select>
         </label>
-        <label className="grid gap-2 text-sm font-medium">Search Console property
-          <select value={site} onChange={(event) => setSite(event.target.value)} disabled={!canManage || busy} className="h-11 rounded-xl bg-white/90 px-3 shadow-inner outline-none focus:ring-2 focus:ring-primary/30">
+        <label className="grid gap-1.5 text-xs font-semibold text-muted-foreground">Search Console property
+          <select value={site} onChange={(event) => setSite(event.target.value)} disabled={!canManage || busy} className="h-10 rounded-full bg-[var(--cb-glass-2)] px-3.5 text-sm font-normal text-foreground shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none focus:ring-2 focus:ring-ring">
             <option value="">Choose Search Console property</option>
             {(options?.sites ?? []).map((item) => <option key={item.siteUrl} value={item.siteUrl}>{item.siteUrl}</option>)}
           </select>
@@ -122,24 +171,24 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
       </div>
       {options && options.properties.length === 0 && options.sites.length === 0 && <p className="mt-4 text-sm text-muted-foreground">No properties are shared with {email}. Share KomiBright GA4 and Search Console properties with this Google account, then refresh.</p>}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        {canManage && <button onClick={() => void save()} disabled={busy} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{busy ? <LoaderCircle className="size-4 animate-spin" /> : saved ? <Check className="size-4" /> : null}{saved ? "Saved" : "Save properties"}</button>}
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {canManage && <button onClick={() => void save()} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50">{busy ? <LoaderCircle className="size-4 animate-spin" /> : saved ? <Check className="size-4" /> : null}{saved ? "Saved" : "Save properties"}</button>}
+        {error && <p role="alert" className="text-sm text-[var(--cb-down)]">{error}</p>}
       </div>
     </section>
 
     {report && <>
-      {report.ga4 && <section>
-        <p className="mb-4 text-xs font-semibold uppercase tracking-[.18em] text-muted-foreground">Google Analytics · Last 30 days</p>
-        <div className="grid gap-5 sm:grid-cols-3">
-          {[['Active users', report.ga4.activeUsers], ['Sessions', report.ga4.sessions], ['Page views', report.ga4.pageViews]].map(([label, value]) => <div key={String(label)} className="py-3"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">{number.format(Number(value))}</p></div>)}
+      {report.ga4 && <section className="cb-pane rounded-[24px] p-6 sm:p-8">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-[.16em] text-muted-foreground">Google Analytics · Last 30 days</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[['Active users', report.ga4.activeUsers], ['Sessions', report.ga4.sessions], ['Page views', report.ga4.pageViews]].map(([label, value]) => <div key={String(label)} className="rounded-2xl bg-[var(--cb-glass-2)] p-4 shadow-[inset_0_0_0_1px_var(--cb-line)]"><p className="text-xs font-medium text-muted-foreground">{label}</p><p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">{number.format(Number(value))}</p></div>)}
         </div>
       </section>}
-      {report.searchConsole && <section className="rounded-3xl bg-white/65 p-6 shadow-[0_18px_60px_-38px_rgba(32,52,112,.32)] backdrop-blur-xl sm:p-8">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-[.18em] text-muted-foreground">Google Search · Last 30 days</p>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[["Clicks", number.format(report.searchConsole.clicks)], ["Impressions", number.format(report.searchConsole.impressions)], ["Click-through rate", percent.format(report.searchConsole.ctr)], ["Average position", report.searchConsole.averagePosition ? report.searchConsole.averagePosition.toFixed(1) : "—"]].map(([label, value]) => <div key={label}><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{value}</p></div>)}
+      {report.searchConsole && <section className="cb-pane rounded-[24px] p-6 backdrop-blur-xl sm:p-8">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-[.16em] text-muted-foreground">Google Search · Last 30 days</p>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[["Clicks", number.format(report.searchConsole.clicks)], ["Impressions", number.format(report.searchConsole.impressions)], ["Click-through rate", percent.format(report.searchConsole.ctr)], ["Average position", report.searchConsole.averagePosition ? report.searchConsole.averagePosition.toFixed(1) : "—"]].map(([label, value]) => <div key={label} className="rounded-2xl bg-[var(--cb-glass-2)] p-4 shadow-[inset_0_0_0_1px_var(--cb-line)]"><p className="text-xs font-medium text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{value}</p></div>)}
         </div>
-        {report.searchConsole.topQueries.length > 0 && <div className="mt-8"><h3 className="mb-3 text-sm font-semibold">Top search queries</h3><div className="divide-y divide-slate-200/60">{report.searchConsole.topQueries.map((item) => <div key={item.query} className="flex items-center justify-between gap-3 py-3 text-sm"><span className="min-w-0 truncate font-medium">{item.query}</span><span className="shrink-0 tabular-nums text-muted-foreground">{number.format(item.clicks)} clicks</span></div>)}</div></div>}
+        {report.searchConsole.topQueries.length > 0 && <div className="mt-7"><h3 className="mb-3 text-sm font-semibold">Top search queries</h3><div className="divide-y divide-[var(--cb-line)]">{report.searchConsole.topQueries.map((item) => <div key={item.query} className="flex items-center justify-between gap-3 py-3 text-sm"><span className="min-w-0 truncate font-medium">{item.query}</span><span className="shrink-0 tabular-nums text-muted-foreground">{number.format(item.clicks)} clicks</span></div>)}</div></div>}
       </section>}
     </>}
   </div>;
