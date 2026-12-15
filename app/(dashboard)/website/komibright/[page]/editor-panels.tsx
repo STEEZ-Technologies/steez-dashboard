@@ -13,17 +13,17 @@ export function KomibrightEditorPanels({
   preview: ReactNode;
   zh: boolean;
 }) {
-  const [view, setView] = useState<"content" | "preview">("content");
+  const [view, setView] = useState<"preview" | "content">("preview");
   return (
     <div className="space-y-4">
-      <CorbelSegmented<"content" | "preview">
+      <CorbelSegmented<"preview" | "content">
         tabs
         label={zh ? "网站编辑模式" : "Website editing mode"}
         value={view}
         onChange={setView}
         items={[
-          { id: "content", label: zh ? "新闻与资源内容" : "Content" },
           { id: "preview", label: zh ? "实时页面" : "Live page" },
+          { id: "content", label: zh ? "内容管理" : "Content" },
         ]}
       />
       <AnimatePresence mode="wait" initial={false}>
