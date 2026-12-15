@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
 import { redirect } from "next/navigation";
 import { PLATFORM_TENANT_SLUG } from "@/lib/super-admin";
 import { getTenantFromSession } from "@/lib/tenant";
@@ -181,9 +180,6 @@ export default async function OverviewPage({
                 zh={locale === "zh"}
               />
             )}
-            {tenant.slug !== "kawada" && <LinkButton size="lg" className="h-11 rounded-full px-5 text-sm font-semibold shadow-md" href="/products/new">
-              <Plus className="size-4" /> {dict.actions.newProduct}
-            </LinkButton>}
           </div>
         }
       />
