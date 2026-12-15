@@ -1,0 +1,159 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { AreaChart } from "@/components/charts/area-chart";
+import { Area } from "@/components/charts/area";
+import { Grid } from "@/components/charts/grid";
+import { XAxis } from "@/components/charts/x-axis";
+import { YAxis } from "@/components/charts/y-axis";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import type { GoogleReport, ReportDays } from "@/lib/google-report-types";
+
+const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
+const format = (value: number) => number.format(value);
+
+function Metrics({ items }: { items: Array<{ label: string; value: string }> }) {
+  return <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    {items.map(({ label, value }) => <div key={label} className="rounded-2xl bg-[var(--cb-glass-2)] p-4">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{value}</p>
+    </div>)}
+  </div>;
+}
+
+function Ranking({ title, items, unit }: {
+  title: string;
+  items: Array<{ label: string; count: number; detail?: string }>;
+  unit: string;
+}) {
+  const max = Math.max(1, ...items.map((item) => item.count));
+  return <section className="cb-pane min-w-0 rounded-[24px] p-5 sm:p-6">
+    <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+    <p className="mt-0.5 text-xs text-muted-foreground">{unit}</p>
+    {items.length ? <ul className="mt-4 space-y-3">
+      {items.map((item) => <li key={item.label} className="min-w-0">
+        <div className="flex items-start justify-between gap-3 text-sm">
+          <span className="min-w-0 break-words font-medium">{item.label}</span>
+          <span className="shrink-0 text-right tabular-nums text-muted-foreground">{format(item.count)}</span>
+        </div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--cb-glass-2)]">
+          <div className="h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${Math.max(0, item.count / max * 100)}%` }} />
+        </div>
+        {item.detail && <p className="mt-1 text-xs text-muted-foreground">{item.detail}</p>}
+      </li>)}
+    </ul> : <p className="mt-4 text-sm text-muted-foreground">No data returned for this period.</p>}
+  </section>;
+}
+
+function Trend({ title, points, measures }: {
+  title: string;
+  points: Array<{ date: string; [key: string]: string | number }>;
+  measures: Array<{ key: string; label: string }>;
+}) {
+  const [selected, setSelected] = useState(measures[0].key);
+  const data = useMemo(() => points.map((point) => ({ date: new Date(`${point.date}T00:00:00Z`), value: Number(point[selected] ?? 0) })), [points, selected]);
+  const label = measures.find((measure) => measure.key === selected)?.label ?? "";
+  return <section className="cb-pane min-w-0 rounded-[24px] p-5 sm:p-6">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+      <div className="flex flex-wrap gap-1" aria-label={title}>
+        {measures.map((measure) => <button key={measure.key} type="button" aria-pressed={selected === measure.key}
+          onClick={() => setSelected(measure.key)}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${selected === measure.key ? "bg-primary text-primary-foreground" : "bg-[var(--cb-glass-2)] text-muted-foreground"}`}>
+          {measure.label}
+        </button>)}
+      </div>
+    </div>
+    {data.length > 1 ? <div className="mt-3 min-w-0" role="img" aria-label={`${title} showing daily ${label}`}>
+      <AreaChart data={data} style={{ height: 240, aspectRatio: "auto" }} animationDuration={0} yDomainTween={false}>
+        <Grid horizontal />
+        <Area dataKey="value" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.2} strokeWidth={2} />
+        <XAxis />
+        <YAxis />
+        <ChartTooltip rows={(point) => [{ color: "var(--chart-1)", label, value: Number(point.value ?? 0) }]} />
+      </AreaChart>
+    </div> : <p className="py-8 text-sm text-muted-foreground">Not enough daily data to plot this period.</p>}
+  </section>;
+}
+
+const trafficMeasures = [{ key: "sessions", label: "Sessions" }, { key: "activeUsers", label: "Users" }, { key: "pageViews", label: "Page views" }];
+const searchMeasures = [{ key: "clicks", label: "Clicks" }, { key: "impressions", label: "Impressions" }];
+
+export function GoogleReportDashboard({ report, days, onDaysChange, loading, error, onRetry }: {
+  report: GoogleReport | null;
+  days: ReportDays;
+  onDaysChange: (days: ReportDays) => void;
+  loading: boolean;
+  error: string;
+  onRetry: () => void;
+}) {
+  const ga = report?.ga4;
+  const search = report?.searchConsole;
+  return <div className="space-y-5">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Traffic &amp; search performance</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Completed days from your connected Google properties.</p>
+      </div>
+      <div className="flex gap-1 rounded-full bg-[var(--cb-glass-2)] p-1" aria-label="Report period">
+        {([7, 30, 90] as const).map((value) => <button key={value} type="button" aria-pressed={days === value}
+          onClick={() => onDaysChange(value)}
+          className={`rounded-full px-3 py-2 text-sm font-semibold ${days === value ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+          {value} days
+        </button>)}
+      </div>
+    </div>
+    {error && <div role="alert" className="cb-pane rounded-2xl p-4 text-sm text-[var(--cb-down)]">
+      {error} <button type="button" className="ml-2 font-semibold underline" onClick={onRetry}>Retry</button>
+    </div>}
+    {loading && !report && <p role="status" className="text-sm text-muted-foreground">Loading Google reports…</p>}
+    {report && report.warnings.length > 0 && <p role="status" className="rounded-2xl bg-[var(--cb-warn-soft)] p-4 text-sm text-[var(--cb-warn)]">
+      Some reports could not be loaded: {report.warnings.join(", ")}. <button type="button" className="font-semibold underline" onClick={onRetry}>Retry</button>
+    </p>}
+    {ga && <div className="space-y-4">
+      <section className="cb-pane rounded-[24px] p-5 sm:p-6">
+        <h3 className="mb-4 text-lg font-semibold tracking-tight">Google Analytics</h3>
+        {ga.totals ? <Metrics items={[
+          { label: "Active users", value: format(ga.totals.activeUsers) },
+          { label: "Sessions", value: format(ga.totals.sessions) },
+          { label: "Page views", value: format(ga.totals.pageViews) },
+          { label: "Engagement rate", value: percent.format(ga.totals.engagementRate) },
+          { label: "New users", value: format(ga.totals.newUsers) },
+          { label: "Key events", value: format(ga.totals.keyEvents) },
+        ]} /> : <p className="text-sm text-muted-foreground">Traffic totals unavailable.</p>}
+      </section>
+      <Trend title="Traffic over time" points={ga.trend} measures={trafficMeasures} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Ranking title="Top product pages" unit="Page views" items={ga.productPages.map((p) => ({ label: p.label, count: p.count }))} />
+        <Ranking title="Traffic channels" unit="Sessions by channel" items={ga.channels.map((p) => ({ label: p.label, count: p.count }))} />
+        <Ranking title="Traffic sources" unit="Sessions by source / medium" items={ga.sources.map((p) => ({ label: p.label, count: p.count }))} />
+        <Ranking title="Campaigns" unit="Sessions" items={ga.campaigns.map((p) => ({ label: p.label, count: p.count }))} />
+        <Ranking title="Top landing pages" unit="Sessions" items={ga.landingPages.map((p) => ({ label: p.path, count: p.count, detail: `${format(p.keyEvents)} key events` }))} />
+        <Ranking title="Visitor countries" unit="Active users" items={ga.countries.map((p) => ({ label: p.label, count: p.count }))} />
+        <Ranking title="Devices" unit="Active users" items={ga.devices.map((p) => ({ label: p.label, count: p.count }))} />
+        <Ranking title="Key events" unit="Key event count" items={ga.keyEvents.map((p) => ({ label: p.name, count: p.keyEvents }))} />
+        <Ranking title="Lead and form events" unit="Tracked event counts · events may overlap" items={ga.leadEvents.map((p) => ({ label: p.name, count: p.events, detail: `${format(p.keyEvents)} marked as key events` }))} />
+      </div>
+      <p className="text-xs text-muted-foreground">Lead reporting depends on GA4 event tracking. Product pages match paths containing /products/.</p>
+    </div>}
+    {search && <div className="space-y-4">
+      <section className="cb-pane rounded-[24px] p-5 sm:p-6">
+        <h3 className="mb-4 text-lg font-semibold tracking-tight">Google Search Console</h3>
+        <Metrics items={[
+          { label: "Clicks", value: format(search.clicks) },
+          { label: "Impressions", value: format(search.impressions) },
+          { label: "Click-through rate", value: percent.format(search.ctr) },
+          { label: "Average position", value: search.averagePosition ? search.averagePosition.toFixed(1) : "—" },
+        ]} />
+      </section>
+      <Trend title="Search performance over time" points={search.trend} measures={searchMeasures} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Ranking title="Top search queries" unit="Clicks" items={search.topQueries.map((p) => ({ label: p.query, count: p.clicks, detail: `${format(p.impressions)} impressions` }))} />
+        <Ranking title="Top search pages" unit="Clicks" items={search.pages.map((p) => ({ label: p.label, count: p.clicks, detail: `${format(p.impressions)} impressions · position ${p.position.toFixed(1)}` }))} />
+        <Ranking title="Search countries" unit="Clicks" items={search.countries.map((p) => ({ label: p.label, count: p.clicks, detail: `${format(p.impressions)} impressions` }))} />
+        <Ranking title="Search devices" unit="Clicks" items={search.devices.map((p) => ({ label: p.label, count: p.clicks, detail: `${format(p.impressions)} impressions` }))} />
+      </div>
+    </div>}
+  </div>;
+}

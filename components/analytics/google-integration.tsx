@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { BarChart3, Check, ChevronDown, ExternalLink, LoaderCircle, RefreshCw, Search, ShieldCheck, Unplug } from "lucide-react";
+import { GoogleReportDashboard } from "@/components/analytics/google-report-dashboard";
+import type { GoogleReport, ReportDays } from "@/lib/google-report-types";
 
 type GoogleOptions = {
   properties: Array<{ id: string; name: string; account: string }>;
@@ -9,17 +11,13 @@ type GoogleOptions = {
   selectedPropertyId: string | null;
   selectedSiteUrl: string | null;
 };
-type GoogleReport = {
-  ga4: null | { activeUsers: number; sessions: number; pageViews: number };
-  searchConsole: null | { clicks: number; impressions: number; ctr: number; averagePosition: number; topQueries: Array<{ query: string; clicks: number; impressions: number }> };
-};
-
-const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
-
 export function GoogleIntegration({ connected, email, canManage, initialError }: { connected: boolean; email?: string; canManage: boolean; initialError?: string }) {
   const [options, setOptions] = useState<GoogleOptions | null>(null);
   const [report, setReport] = useState<GoogleReport | null>(null);
+  const [days, setDays] = useState<ReportDays>(30);
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportError, setReportError] = useState("");
+  const [reportRevision, setReportRevision] = useState(0);
   const [property, setProperty] = useState("");
   const [manualProperty, setManualProperty] = useState(false);
   const [site, setSite] = useState("");
@@ -39,12 +37,7 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
       setProperty(data.selectedPropertyId ?? "");
       setManualProperty(Boolean(data.selectedPropertyId && !data.properties.some((item: { id: string }) => item.id === data.selectedPropertyId)));
       setSite(data.selectedSiteUrl ?? "");
-      if (data.selectedPropertyId || data.selectedSiteUrl) {
-        const reportResponse = await fetch("/api/google/report?days=30", { cache: "no-store" });
-        const reportData = await reportResponse.json();
-        if (!reportResponse.ok) throw new Error(reportData.error ?? "Could not load Google reports");
-        setReport(reportData);
-      }
+
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Google request failed");
     } finally {
@@ -56,6 +49,31 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
     const id = window.setTimeout(() => { void load(); }, 0);
     return () => window.clearTimeout(id);
   }, [load]);
+
+  const hasReport = Boolean(options?.selectedPropertyId || options?.selectedSiteUrl);
+
+  useEffect(() => {
+    if (!hasReport) return;
+    const controller = new AbortController();
+    const id = window.setTimeout(async () => {
+      setReportBusy(true);
+      setReportError("");
+      try {
+        const response = await fetch(`/api/google/report?days=${days}`, { cache: "no-store", signal: controller.signal });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? "Could not load Google reports");
+        if (!controller.signal.aborted) setReport(data);
+      } catch (cause) {
+        if (!controller.signal.aborted) {
+          setReport(null);
+          setReportError(cause instanceof Error ? cause.message : "Could not load Google reports");
+        }
+      } finally {
+        if (!controller.signal.aborted) setReportBusy(false);
+      }
+    }, 0);
+    return () => { window.clearTimeout(id); controller.abort(); };
+  }, [hasReport, options, days, reportRevision]);
 
   async function save() {
     setBusy(true);
@@ -145,7 +163,17 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
   );
 
   return <div className="space-y-6">
-    <section className="cb-pane rounded-[24px] p-6 backdrop-blur-xl sm:p-8">
+    {hasReport && <GoogleReportDashboard
+      report={report?.days === days ? report : null}
+      days={days}
+      onDaysChange={setDays}
+      loading={reportBusy}
+      error={reportError}
+      onRetry={() => setReportRevision((value) => value + 1)}
+    />}
+    <details className="cb-pane rounded-[24px] p-6 backdrop-blur-xl sm:p-8" open={!hasReport}>
+      <summary className="cursor-pointer text-lg font-semibold tracking-tight">Google connection settings</summary>
+      <div className="mt-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="mb-1.5 text-xs font-semibold uppercase tracking-[.16em] text-muted-foreground">Connected Google account</p>
@@ -207,7 +235,7 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
           <div className="relative w-full min-w-0">
             <select
               value={site}
-              onChange={(event) => setSite(event.target.value)}
+              onChange={(event) => { setSite(event.target.value); setSaved(false); }}
               disabled={!canManage || busy}
               className="h-10 w-full min-w-0 cursor-pointer appearance-none truncate rounded-full bg-[var(--cb-glass-2)] pl-4 pr-10 text-sm font-normal text-foreground shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none transition-shadow focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -227,22 +255,7 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
         {canManage && <button onClick={() => void save()} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50">{busy ? <LoaderCircle className="size-4 animate-spin" /> : saved ? <Check className="size-4" /> : null}{saved ? "Saved" : "Save properties"}</button>}
         {error && <p role="alert" className="text-sm text-[var(--cb-down)]">{error}</p>}
       </div>
-    </section>
-
-    {report && <>
-      {report.ga4 && <section className="cb-pane rounded-[24px] p-6 sm:p-8">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-[.16em] text-muted-foreground">Google Analytics · Last 30 days</p>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {[['Active users', report.ga4.activeUsers], ['Sessions', report.ga4.sessions], ['Page views', report.ga4.pageViews]].map(([label, value]) => <div key={String(label)} className="rounded-2xl bg-[var(--cb-glass-2)] p-4 shadow-[inset_0_0_0_1px_var(--cb-line)]"><p className="text-xs font-medium text-muted-foreground">{label}</p><p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">{number.format(Number(value))}</p></div>)}
-        </div>
-      </section>}
-      {report.searchConsole && <section className="cb-pane rounded-[24px] p-6 backdrop-blur-xl sm:p-8">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-[.16em] text-muted-foreground">Google Search · Last 30 days</p>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[["Clicks", number.format(report.searchConsole.clicks)], ["Impressions", number.format(report.searchConsole.impressions)], ["Click-through rate", percent.format(report.searchConsole.ctr)], ["Average position", report.searchConsole.averagePosition ? report.searchConsole.averagePosition.toFixed(1) : "—"]].map(([label, value]) => <div key={label} className="rounded-2xl bg-[var(--cb-glass-2)] p-4 shadow-[inset_0_0_0_1px_var(--cb-line)]"><p className="text-xs font-medium text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{value}</p></div>)}
-        </div>
-        {report.searchConsole.topQueries.length > 0 && <div className="mt-7"><h3 className="mb-3 text-sm font-semibold">Top search queries</h3><div className="divide-y divide-[var(--cb-line)]">{report.searchConsole.topQueries.map((item) => <div key={item.query} className="flex items-center justify-between gap-3 py-3 text-sm"><span className="min-w-0 truncate font-medium">{item.query}</span><span className="shrink-0 tabular-nums text-muted-foreground">{number.format(item.clicks)} clicks</span></div>)}</div></div>}
-      </section>}
-    </>}
+      </div>
+    </details>
   </div>;
 }
