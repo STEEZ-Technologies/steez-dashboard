@@ -1,9 +1,9 @@
 import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { getGoogleAccessToken, googleApi } from "@/lib/google-analytics";
+import { summarizeSearchReport, type SearchReport } from "@/lib/google-search-report";
 
 type GaReport = { rows?: Array<{ dimensionValues?: Array<{ value: string }>; metricValues?: Array<{ value: string }> }> };
-type SearchReport = Array<{ keys?: string[]; clicks: number; impressions: number; ctr: number; position: number }>;
 
 export async function GET(request: Request) {
   const { tenantId } = await getTenantFromSession();
@@ -33,23 +33,16 @@ export async function GET(request: Request) {
       method: "POST", body: JSON.stringify({ startDate, endDate, dimensions: ["query"], rowLimit: 5 }),
     }));
   } else {
-    calls.push(Promise.resolve([]), Promise.resolve([]));
+    calls.push(Promise.resolve({}), Promise.resolve({}));
   }
 
   try {
     const [ga, searchRows, queries] = await Promise.all(calls) as [GaReport | null, SearchReport, SearchReport];
     const metrics = ga?.rows?.[0]?.metricValues?.map((entry) => Number(entry.value)) ?? [];
-    const clicks = searchRows.reduce((sum, row) => sum + Number(row.clicks), 0);
-    const impressions = searchRows.reduce((sum, row) => sum + Number(row.impressions), 0);
     return Response.json({
       days,
       ga4: auth.connection.ga4PropertyId ? { activeUsers: metrics[0] ?? 0, sessions: metrics[1] ?? 0, pageViews: metrics[2] ?? 0 } : null,
-      searchConsole: auth.connection.searchConsoleSiteUrl ? {
-        clicks, impressions,
-        ctr: impressions ? clicks / impressions : 0,
-        averagePosition: impressions ? searchRows.reduce((sum, row) => sum + Number(row.position) * Number(row.impressions), 0) / impressions : 0,
-        topQueries: queries.map((row) => ({ query: row.keys?.[0] ?? "", clicks: Number(row.clicks), impressions: Number(row.impressions) })),
-      } : null,
+      searchConsole: auth.connection.searchConsoleSiteUrl ? summarizeSearchReport(searchRows, queries) : null,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not load Google reports";
