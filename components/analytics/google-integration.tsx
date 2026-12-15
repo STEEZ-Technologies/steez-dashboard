@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, Check, ExternalLink, LoaderCircle, RefreshCw, Search, ShieldCheck, Unplug } from "lucide-react";
+import { BarChart3, Check, ChevronDown, ExternalLink, LoaderCircle, RefreshCw, Search, ShieldCheck, Unplug } from "lucide-react";
 
 type GoogleOptions = {
   properties: Array<{ id: string; name: string; account: string }>;
@@ -156,17 +156,43 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
         </div>
       </div>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <label className="grid gap-1.5 text-xs font-semibold text-muted-foreground">GA4 property
-          <select value={property} onChange={(event) => setProperty(event.target.value)} disabled={!canManage || busy} className="h-10 rounded-full bg-[var(--cb-glass-2)] px-3.5 text-sm font-normal text-foreground shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none focus:ring-2 focus:ring-ring">
-            <option value="">Choose GA4 property</option>
-            {(options?.properties ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} · {item.account}</option>)}
-          </select>
+        <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted-foreground">
+          <span>GA4 property</span>
+          <div className="relative w-full min-w-0">
+            <select
+              value={property}
+              onChange={(event) => setProperty(event.target.value)}
+              disabled={!canManage || busy}
+              className="h-10 w-full min-w-0 cursor-pointer appearance-none truncate rounded-full bg-[var(--cb-glass-2)] pl-4 pr-10 text-sm font-normal text-foreground shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none transition-shadow focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <option value="">Choose GA4 property</option>
+              {(options?.properties ?? []).map((item) => <option key={item.id} value={item.id}>{item.name} · {item.account}</option>)}
+            </select>
+            <ChevronDown
+              size={15}
+              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </div>
         </label>
-        <label className="grid gap-1.5 text-xs font-semibold text-muted-foreground">Search Console property
-          <select value={site} onChange={(event) => setSite(event.target.value)} disabled={!canManage || busy} className="h-10 rounded-full bg-[var(--cb-glass-2)] px-3.5 text-sm font-normal text-foreground shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none focus:ring-2 focus:ring-ring">
-            <option value="">Choose Search Console property</option>
-            {(options?.sites ?? []).map((item) => <option key={item.siteUrl} value={item.siteUrl}>{item.siteUrl}</option>)}
-          </select>
+        <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted-foreground">
+          <span>Search Console property</span>
+          <div className="relative w-full min-w-0">
+            <select
+              value={site}
+              onChange={(event) => setSite(event.target.value)}
+              disabled={!canManage || busy}
+              className="h-10 w-full min-w-0 cursor-pointer appearance-none truncate rounded-full bg-[var(--cb-glass-2)] pl-4 pr-10 text-sm font-normal text-foreground shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none transition-shadow focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <option value="">Choose Search Console property</option>
+              {(options?.sites ?? []).map((item) => <option key={item.siteUrl} value={item.siteUrl}>{item.siteUrl}</option>)}
+            </select>
+            <ChevronDown
+              size={15}
+              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </div>
         </label>
       </div>
       {options && options.properties.length === 0 && options.sites.length === 0 && <p className="mt-4 text-sm text-muted-foreground">No properties are shared with {email}. Share KomiBright GA4 and Search Console properties with this Google account, then refresh.</p>}
