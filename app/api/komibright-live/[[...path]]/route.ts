@@ -12,7 +12,10 @@ const ASSET_PREFIXES = "(?:_next|video|videos|images|frames|models|fonts|media|b
 
 function rewriteText(value: string) {
   return value
-    .replace(new RegExp(`(?<!\\/api\\/komibright-live)\\/(?=${ASSET_PREFIXES}\\/)`, "g"), `${PREFIX}/`)
+    .replace(
+      new RegExp(`(?<!\\/api\\/komibright-live)(?<![a-z0-9._-])\\/(?=${ASSET_PREFIXES}\\/)`, "gi"),
+      `${PREFIX}/`,
+    )
     .replace(/((?:src|href|poster|action)=["'])\/(?!\/|api\/komibright-live\/)/gi, `$1${PREFIX}/`)
     .replace(/url\((["']?)\/(?!\/|api\/komibright-live\/)/gi, `url($1${PREFIX}/`);
 }
