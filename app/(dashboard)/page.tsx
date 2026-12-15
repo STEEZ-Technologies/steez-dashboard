@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { redirect } from "next/navigation";
 import { PLATFORM_TENANT_SLUG } from "@/lib/super-admin";
 import { getTenantFromSession } from "@/lib/tenant";
@@ -35,6 +35,7 @@ import { reportPeriod } from "@/lib/enquiry-query";
 import { getDealStats, getEnquiryMarkets } from "@/lib/leads-stats";
 import { EnquiryMarkets } from "@/components/overview/enquiry-markets";
 import { RangeTabs } from "@/components/analytics/range-tabs";
+import { ExportMenu } from "@/components/analytics/export-menu";
 import { ViewsClicksChart } from "@/components/analytics/views-clicks-chart";
 import { RankBarChart } from "@/components/analytics/rank-bar-chart";
 import { BarList } from "@/components/analytics/bar-list";
@@ -173,15 +174,13 @@ export default async function OverviewPage({
         action={
           <div className="flex flex-wrap items-center gap-2">
             <RangeTabs current={rangeStr} basePath="/" />
-            {!isDemo && <LinkButton
-              variant="ghost"
-              size="icon"
-              href={`/api/export?range=${rangeStr}`}
-              aria-label={dict.actions.export}
-              title={dict.actions.export}
-            >
-              <Download />
-            </LinkButton>}
+            {!isDemo && (
+              <ExportMenu
+                range={rangeStr}
+                label={dict.actions.export}
+                zh={locale === "zh"}
+              />
+            )}
             {tenant.slug !== "kawada" && <LinkButton size="lg" className="h-11 rounded-full px-5 text-sm font-semibold shadow-md" href="/products/new">
               <Plus className="size-4" /> {dict.actions.newProduct}
             </LinkButton>}

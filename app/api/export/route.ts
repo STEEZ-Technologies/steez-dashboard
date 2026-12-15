@@ -1,5 +1,17 @@
 import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
+import {
+  getDeviceBreakdown,
+  getKpis,
+  getTopCountries,
+  getTopProductsByClicks,
+  getTopProductsByViews,
+  getTopReferrers,
+  getUniqueVisitorCount,
+  getViewsVsClicksByDay,
+} from "@/lib/analytics";
+import { OPEN_LEAD_STATUSES } from "@/lib/enquiry-query";
+import { renderAnalyticsReportHtml } from "@/lib/export-report-html";
 
 function csvCell(value: unknown): string {
   if (value === null || value === undefined) return "";
@@ -13,13 +25,98 @@ function daysAgo(days: number): Date {
   return d;
 }
 
-// Auth'd, tenant-scoped CSV of tracked events for the selected range.
+// Auth'd, tenant-scoped analytics export:
+// - format=report → styled executive HTML report (Print / Save as PDF)
+// - format=html   → standalone downloadable .html report
+// - format=csv    → raw tracked events CSV (default)
 export async function GET(request: Request) {
   const { tenantId } = await getTenantFromSession();
   const url = new URL(request.url);
   const rangeStr = url.searchParams.get("range") ?? "30";
+  const format = (url.searchParams.get("format") ?? "csv").toLowerCase();
   const days = ["7", "30", "90"].includes(rangeStr) ? Number(rangeStr) : 30;
   const since = daysAgo(days);
+  const stamp = new Date().toISOString().slice(0, 10);
+
+  if (format === "report" || format === "html") {
+    const tenant = await prisma.tenant.findUniqueOrThrow({
+      where: { id: tenantId },
+      select: { name: true, slug: true, siteUrl: true },
+    });
+    const isKawada = tenant.slug === "kawada";
+
+    const [
+      kpis,
+      uniqueVisitors,
+      series,
+      byViews,
+      byClicks,
+      countries,
+      referrers,
+      devices,
+      leadTotals,
+    ] = await Promise.all([
+      getKpis(tenantId, days),
+      getUniqueVisitorCount(tenantId, days),
+      getViewsVsClicksByDay(tenantId, days),
+      getTopProductsByViews(tenantId, days, 6),
+      getTopProductsByClicks(tenantId, days, 6),
+      getTopCountries(tenantId, days, 6),
+      getTopReferrers(tenantId, days, 6, isKawada),
+      getDeviceBreakdown(tenantId, days),
+      prisma.lead.groupBy({
+        by: ["status"],
+        where: { tenantId, createdAt: { gte: since } },
+        _count: { _all: true },
+      }),
+    ]);
+
+    const enquiriesTotal = leadTotals.reduce((s, r) => s + r._count._all, 0);
+    const enquiriesOpen = leadTotals
+      .filter((r) => OPEN_LEAD_STATUSES.some((s) => s === r.status))
+      .reduce((s, r) => s + r._count._all, 0);
+    const enquiriesWon =
+      leadTotals.find((r) => r.status === "WON")?._count._all ?? 0;
+
+    const html = renderAnalyticsReportHtml({
+      tenantName: tenant.name,
+      tenantSlug: tenant.slug,
+      siteUrl: tenant.siteUrl,
+      days,
+      generatedAt: new Date(),
+      kpis,
+      uniqueVisitors,
+      enquiriesTotal,
+      enquiriesOpen,
+      enquiriesWon,
+      series,
+      topByViews: byViews.map((p) => ({
+        name: p.name,
+        count: p.views,
+      })),
+      topByClicks: byClicks.map((p) => ({
+        name: p.name,
+        count: p.clicks,
+      })),
+      countries: countries.map((c) => ({ label: c.country, count: c.count })),
+      referrers: referrers.map((r) => ({ label: r.source ?? "Direct", count: r.count })),
+      devices: devices.map((d) => ({
+        label: d.device.charAt(0).toUpperCase() + d.device.slice(1),
+        count: d.count,
+      })),
+      downloadHref: `/api/export?range=${days}&format=html`,
+    });
+
+    const headers: Record<string, string> = {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "private, no-store",
+    };
+    if (format === "html") {
+      headers["Content-Disposition"] =
+        `attachment; filename="${tenant.slug}-report-${days}d-${stamp}.html"`;
+    }
+    return new Response(html, { headers });
+  }
 
   const [pageViews, productEvents] = await Promise.all([
     prisma.pageView.findMany({
@@ -91,7 +188,6 @@ export async function GET(request: Request) {
   }
 
   const csv = lines.join("\n");
-  const stamp = new Date().toISOString().slice(0, 10);
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
