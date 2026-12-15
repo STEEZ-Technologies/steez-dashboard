@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Home } from "lucide-react";
 import { motion } from "motion/react";
 import { CorbelSegmented, EXPO, RiseTitle } from "@/components/corbel-dashboard";
+import { PublishButton } from "@/components/shell/publish-button";
 import { kawadaPages } from "@/lib/kawada-pages";
 
 const KAWADA_LANGS: { id: string; label: string }[] = [
@@ -16,10 +17,16 @@ const KAWADA_LANGS: { id: string; label: string }[] = [
 export function KawadaEditorChrome({
   zh,
   defaultLang,
+  pendingCount,
+  publishConfigured,
+  canPublish,
   children,
 }: {
   zh: boolean;
   defaultLang: string;
+  pendingCount: number;
+  publishConfigured: boolean;
+  canPublish: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -99,6 +106,12 @@ export function KawadaEditorChrome({
             >
               {zh ? "查看当前网站 ↗" : "View live page ↗"}
             </a>
+            <PublishButton
+              pendingCount={pendingCount}
+              configured={publishConfigured}
+              canPublish={canPublish}
+              zh={zh}
+            />
           </div>
         </div>
 

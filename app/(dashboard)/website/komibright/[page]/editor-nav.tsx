@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Home } from "lucide-react";
 import { motion } from "motion/react";
 import { CorbelSegmented, EXPO, RiseTitle } from "@/components/corbel-dashboard";
+import { PublishButton } from "@/components/shell/publish-button";
 import {
   isKomibrightLanguage,
   komibrightLanguages,
@@ -15,10 +16,16 @@ import {
 export function KomibrightEditorChrome({
   zh,
   defaultLang,
+  pendingCount,
+  publishConfigured,
+  canPublish,
   children,
 }: {
   zh: boolean;
   defaultLang: string;
+  pendingCount: number;
+  publishConfigured: boolean;
+  canPublish: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -98,6 +105,12 @@ export function KomibrightEditorChrome({
             >
               {zh ? "查看当前网站 ↗" : "View live page ↗"}
             </a>
+            <PublishButton
+              pendingCount={pendingCount}
+              configured={publishConfigured}
+              canPublish={canPublish}
+              zh={zh}
+            />
           </div>
         </div>
 

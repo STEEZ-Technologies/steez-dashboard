@@ -35,6 +35,7 @@ export async function getPublishState(tenantId: string): Promise<PublishState> {
     docGroups,
     docs,
     home,
+    websiteRevisions,
   ] = await Promise.all([
     prisma.product.count({ where }),
     prisma.category.count({ where }),
@@ -48,6 +49,9 @@ export async function getPublishState(tenantId: string): Promise<PublishState> {
     prisma.documentGroup.count({ where }),
     prisma.document.count({ where }),
     prisma.homeContent.count({ where }),
+    prisma.websiteCopyRevision.count({
+      where: since ? { tenantId, createdAt: { gt: since } } : { tenantId },
+    }),
   ]);
 
   return {
@@ -63,7 +67,8 @@ export async function getPublishState(tenantId: string): Promise<PublishState> {
       offices +
       docGroups +
       docs +
-      home,
+      home +
+      websiteRevisions,
     configured: Boolean(tenant.deployHookUrl),
     lastPublishedAt: tenant.lastPublishedAt,
   };
