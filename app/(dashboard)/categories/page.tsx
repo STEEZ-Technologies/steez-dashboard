@@ -50,8 +50,8 @@ export default async function CategoriesPage() {
         backHref="/products"
         backLabel={dict.nav.products}
         action={
-          <LinkButton href="/categories/new">
-            <Plus /> {dict.actions.newCategory}
+          <LinkButton size="lg" className="h-11 rounded-full px-5 text-sm font-semibold shadow-md" href="/categories/new">
+            <Plus className="size-4" /> {dict.actions.newCategory}
           </LinkButton>
         }
       />

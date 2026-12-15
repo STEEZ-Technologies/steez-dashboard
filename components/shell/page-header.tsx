@@ -35,15 +35,15 @@ export function PageHeader({
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <RiseTitle text={title} />
             <PageHelp />
           </div>
           {description && (
-            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+            <p className="mt-1.5 text-[15px] text-muted-foreground">{description}</p>
           )}
         </div>
-        {action}
+        {action && <div className="flex shrink-0 flex-wrap items-center gap-2.5">{action}</div>}
       </div>
     </div>
   );

@@ -55,8 +55,8 @@ export default async function NewsPage() {
         title={dict.pages.news.title}
         description={dict.news.subtitle}
         action={
-          <LinkButton href="/news/new">
-            <Plus /> {dict.actions.newArticle}
+          <LinkButton size="lg" className="h-11 rounded-full px-5 text-sm font-semibold shadow-md" href="/news/new">
+            <Plus className="size-4" /> {dict.actions.newArticle}
           </LinkButton>
         }
       />

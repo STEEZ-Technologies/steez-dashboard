@@ -63,8 +63,8 @@ export default async function DocumentsPage() {
         backHref="/resources"
         backLabel={dict.nav.resources}
         action={
-          <LinkButton href="/resources/documents/groups/new">
-            <Plus /> {t.newGroup}
+          <LinkButton size="lg" className="h-11 rounded-full px-5 text-sm font-semibold shadow-md" href="/resources/documents/groups/new">
+            <Plus className="size-4" /> {t.newGroup}
           </LinkButton>
         }
       />

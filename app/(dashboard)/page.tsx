@@ -182,8 +182,8 @@ export default async function OverviewPage({
             >
               <Download />
             </LinkButton>}
-            {tenant.slug !== "kawada" && <LinkButton href="/products/new">
-              <Plus /> {dict.actions.newProduct}
+            {tenant.slug !== "kawada" && <LinkButton size="lg" className="h-11 rounded-full px-5 text-sm font-semibold shadow-md" href="/products/new">
+              <Plus className="size-4" /> {dict.actions.newProduct}
             </LinkButton>}
           </div>
         }

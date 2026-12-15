@@ -519,7 +519,7 @@ export function RiseTitle({ text }: { text: string }) {
   return (
     <h1
       aria-label={text}
-      className="max-w-full pr-[0.06em] text-[28px] font-semibold leading-[1.08] tracking-[-0.02em] lg:text-[clamp(28px,2.4vw,38px)]"
+      className="max-w-full pr-[0.06em] text-[34px] font-semibold leading-[1.04] tracking-[-0.03em] sm:text-[40px] lg:text-[clamp(40px,3.2vw,54px)]"
     >
       {words.map((w, wi) => (
         <span key={`${text}-${wi}`} aria-hidden="true">

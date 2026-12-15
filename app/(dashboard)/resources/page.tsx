@@ -57,8 +57,8 @@ export default async function ResourcesPage() {
         title={dict.pages.resources.title}
         description={dict.resources.subtitle}
         action={
-          <LinkButton href="/resources/new">
-            <Plus /> {dict.actions.newGuide}
+          <LinkButton size="lg" className="h-11 rounded-full px-5 text-sm font-semibold shadow-md" href="/resources/new">
+            <Plus className="size-4" /> {dict.actions.newGuide}
           </LinkButton>
         }
       />
