@@ -1332,7 +1332,7 @@ export function CorbelWorkspace({
           <i />
         </div>
 
-        <div className="relative mx-auto flex w-full max-w-[100rem] flex-col">
+        <div className="relative flex w-full flex-col">
           {/* Floating dock: workspace utilities on desktop left rail; primary shortcuts + More on mobile */}
           <div className="pointer-events-none fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex justify-center lg:inset-x-auto lg:bottom-0 lg:left-5 lg:top-0 lg:items-center">
             <motion.nav

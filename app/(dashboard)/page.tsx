@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Download, House, Inbox, Package, Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { redirect } from "next/navigation";
 import { PLATFORM_TENANT_SLUG } from "@/lib/super-admin";
 import { getTenantFromSession } from "@/lib/tenant";
@@ -199,40 +199,9 @@ export default async function OverviewPage({
         sparks={{pageViews:pvSpark,productViews:viewSpark,productClicks:clickSpark}}
       />
 
-      {tenant.slug === "komibright" && (
+      {(tenant.slug === "komibright" || tenant.slug === "kawada") && (
         <CorbelLand i={1} as="div" className="mb-5 mt-4">
           <WeeklyDigest digest={digest} featured days={days as 7 | 30 | 90} />
-        </CorbelLand>
-      )}
-
-      {tenant.slug === "kawada" && (
-        <CorbelLand i={1} as="div" className="mb-5 mt-4">
-          <nav aria-label={locale === "zh" ? "常用操作" : "Common tasks"} className="grid gap-3.5 sm:grid-cols-3">
-            {[
-              { href: "/website/home", title: locale === "zh" ? "编辑首页" : "Edit the homepage", icon: House },
-              { href: "/products", title: locale === "zh" ? "更新产品" : "Update products", icon: Package },
-              { href: "/leads", title: locale === "zh" ? "查看询盘" : "Read enquiries", icon: Inbox },
-            ].map(({ href, title, icon: Icon }) => (
-              <Link key={href} href={href} className="cb-pane flex items-center gap-3 rounded-[20px] p-4 font-semibold transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-primary">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--cb-primary-soft)] text-[var(--cb-primary-ink)]">
-                  <Icon className="size-[18px]" aria-hidden />
-                </span>
-                <span className="flex-1">{title}</span>
-                <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              </Link>
-            ))}
-          </nav>
-        </CorbelLand>
-      )}
-
-      {isDemo && funnel && (
-        <CorbelLand i={1} as="div" className="my-4">
-          <Card><CardHeader><CardTitle>{dict.enquiryAnalytics.title}</CardTitle><p className="text-sm text-muted-foreground">Sample enquiry journey</p></CardHeader><CardContent><dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{(["visits", "product", "started", "submitted"] as const).map(step => <div key={step} className="rounded-xl bg-[var(--cb-well)] p-3.5"><dt className="text-sm text-muted-foreground">{dict.enquiryAnalytics[step]}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{funnel[step].toLocaleString(locale)}</dd></div>)}</dl></CardContent></Card>
-        </CorbelLand>
-      )}
-      {!isDemo && funnel && enquiryReport && (
-        <CorbelLand i={1} as="div" className="my-4">
-          <KawadaEnquiries funnel={funnel} report={enquiryReport} period={period} filters={filters} range={rangeStr} dict={dict} locale={locale} />
         </CorbelLand>
       )}
 
@@ -302,6 +271,17 @@ export default async function OverviewPage({
           </CardContent>
         </Card>
       </CorbelLand>
+
+      {isDemo && funnel && (
+        <CorbelLand i={4} as="div" className="my-4">
+          <Card><CardHeader><CardTitle>{dict.enquiryAnalytics.title}</CardTitle><p className="text-sm text-muted-foreground">Sample enquiry journey</p></CardHeader><CardContent><dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{(["visits", "product", "started", "submitted"] as const).map(step => <div key={step} className="rounded-xl bg-[var(--cb-well)] p-3.5"><dt className="text-sm text-muted-foreground">{dict.enquiryAnalytics[step]}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{funnel[step].toLocaleString(locale)}</dd></div>)}</dl></CardContent></Card>
+        </CorbelLand>
+      )}
+      {!isDemo && funnel && enquiryReport && (
+        <CorbelLand i={4} as="div" className="my-4">
+          <KawadaEnquiries funnel={funnel} report={enquiryReport} period={period} filters={filters} range={rangeStr} dict={dict} locale={locale} />
+        </CorbelLand>
+      )}
 
       <CorbelLand i={4} as="div" className="mt-4">
       <Card>
