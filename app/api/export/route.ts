@@ -41,61 +41,63 @@ export async function GET(request: Request) {
   const since = daysAgo(days);
   const stamp = new Date().toISOString().slice(0, 10);
 
+  const tenant = await prisma.tenant.findUniqueOrThrow({
+    where: { id: tenantId },
+    select: { name: true, slug: true, siteUrl: true },
+  });
+  const isKawada = tenant.slug === "kawada";
+
+  /* eslint-disable prefer-const -- demo fallback overrides analytics series */
+  let [
+    kpis,
+    uniqueVisitors,
+    series,
+    byViews,
+    byClicks,
+    countries,
+    referrers,
+    devices,
+    leadTotals,
+  ] = await Promise.all([
+    getKpis(tenantId, days),
+    getUniqueVisitorCount(tenantId, days),
+    getViewsVsClicksByDay(tenantId, days),
+    getTopProductsByViews(tenantId, days, 8),
+    getTopProductsByClicks(tenantId, days, 8),
+    getTopCountries(tenantId, days, 8),
+    getTopReferrers(tenantId, days, 8, isKawada),
+    getDeviceBreakdown(tenantId, days),
+    prisma.lead.groupBy({
+      by: ["status"],
+      where: { tenantId, createdAt: { gte: since } },
+      _count: { _all: true },
+    }),
+  ]);
+  /* eslint-enable prefer-const */
+
+  const isPreviewData =
+    useDemo || (kpis.pageViews.value === 0 && kpis.productViews.value === 0);
+  if (isPreviewData) {
+    const perf = await getProductPerformance(tenantId, days);
+    const demo = dashboardDemo(days, new Date(), perf);
+    kpis = demo.kpis;
+    uniqueVisitors = Math.round(demo.kpis.pageViews.value * 0.42);
+    series = demo.series;
+    byViews = demo.byViews;
+    byClicks = demo.byClicks;
+    countries = demo.countries;
+    referrers = demo.referrers;
+    devices = demo.devices;
+  }
+
+  const enquiriesTotal = leadTotals.reduce((s, r) => s + r._count._all, 0);
+  const enquiriesOpen = leadTotals
+    .filter((r) => OPEN_LEAD_STATUSES.some((s) => s === r.status))
+    .reduce((s, r) => s + r._count._all, 0);
+  const enquiriesWon =
+    leadTotals.find((r) => r.status === "WON")?._count._all ?? 0;
+
   if (format === "report" || format === "html") {
-    const tenant = await prisma.tenant.findUniqueOrThrow({
-      where: { id: tenantId },
-      select: { name: true, slug: true, siteUrl: true },
-    });
-    const isKawada = tenant.slug === "kawada";
-
-    /* eslint-disable prefer-const -- demo fallback overrides analytics series */
-    let [
-      kpis,
-      uniqueVisitors,
-      series,
-      byViews,
-      byClicks,
-      countries,
-      referrers,
-      devices,
-      leadTotals,
-    ] = await Promise.all([
-      getKpis(tenantId, days),
-      getUniqueVisitorCount(tenantId, days),
-      getViewsVsClicksByDay(tenantId, days),
-      getTopProductsByViews(tenantId, days, 6),
-      getTopProductsByClicks(tenantId, days, 6),
-      getTopCountries(tenantId, days, 6),
-      getTopReferrers(tenantId, days, 6, isKawada),
-      getDeviceBreakdown(tenantId, days),
-      prisma.lead.groupBy({
-        by: ["status"],
-        where: { tenantId, createdAt: { gte: since } },
-        _count: { _all: true },
-      }),
-    ]);
-    /* eslint-enable prefer-const */
-
-    if (useDemo || (kpis.pageViews.value === 0 && kpis.productViews.value === 0)) {
-      const perf = await getProductPerformance(tenantId, days);
-      const demo = dashboardDemo(days, new Date(), perf);
-      kpis = demo.kpis;
-      uniqueVisitors = Math.round(demo.kpis.pageViews.value * 0.42);
-      series = demo.series;
-      byViews = demo.byViews;
-      byClicks = demo.byClicks;
-      countries = demo.countries;
-      referrers = demo.referrers;
-      devices = demo.devices;
-    }
-
-    const enquiriesTotal = leadTotals.reduce((s, r) => s + r._count._all, 0);
-    const enquiriesOpen = leadTotals
-      .filter((r) => OPEN_LEAD_STATUSES.some((s) => s === r.status))
-      .reduce((s, r) => s + r._count._all, 0);
-    const enquiriesWon =
-      leadTotals.find((r) => r.status === "WON")?._count._all ?? 0;
-
     const html = renderAnalyticsReportHtml({
       tenantName: tenant.name,
       tenantSlug: tenant.slug,
@@ -108,16 +110,16 @@ export async function GET(request: Request) {
       enquiriesOpen,
       enquiriesWon,
       series,
-      topByViews: byViews.map((p) => ({
+      topByViews: byViews.slice(0, 6).map((p) => ({
         name: p.name,
         count: p.views,
       })),
-      topByClicks: byClicks.map((p) => ({
+      topByClicks: byClicks.slice(0, 6).map((p) => ({
         name: p.name,
         count: p.clicks,
       })),
-      countries: countries.map((c) => ({ label: c.country, count: c.count })),
-      referrers: referrers.map((r) => ({ label: r.source ?? "Direct", count: r.count })),
+      countries: countries.slice(0, 6).map((c) => ({ label: c.country, count: c.count })),
+      referrers: referrers.slice(0, 6).map((r) => ({ label: r.source ?? "Direct", count: r.count })),
       devices: devices.map((d) => ({
         label: d.device.charAt(0).toUpperCase() + d.device.slice(1),
         count: d.count,
@@ -156,60 +158,88 @@ export async function GET(request: Request) {
     }),
   ]);
 
-  const header = [
-    "timestamp",
-    "type",
-    "event",
-    "path",
-    "product",
-    "finish",
-    "referrer",
-    "country",
-    "sessionId",
+  const row = (...cells: unknown[]) => cells.map(csvCell).join(",");
+  const lines: string[] = [
+    row(tenant.name, `Analytics Summary (${days} days)${isPreviewData ? " · Demo preview" : ""}`, stamp),
+    "",
+    row("Metric", "Value", "Change vs prior period"),
+    row("Page views", kpis.pageViews.value, kpis.pageViews.delta !== null ? `${(kpis.pageViews.delta * 100).toFixed(1)}%` : ""),
+    row("Product views", kpis.productViews.value, kpis.productViews.delta !== null ? `${(kpis.productViews.delta * 100).toFixed(1)}%` : ""),
+    row("Product clicks", kpis.productClicks.value, kpis.productClicks.delta !== null ? `${(kpis.productClicks.delta * 100).toFixed(1)}%` : ""),
+    row("Click-through rate", `${(kpis.ctr.value * 100).toFixed(1)}%`, kpis.ctr.delta !== null ? `${(kpis.ctr.delta * 100).toFixed(1)}%` : ""),
+    row("Unique visitors", uniqueVisitors, ""),
+    row("Enquiries (total)", enquiriesTotal, ""),
+    row("Enquiries (open)", enquiriesOpen, ""),
+    row("Enquiries (won)", enquiriesWon, ""),
+    "",
+    row("Daily views vs clicks"),
+    row("Date", "Product views", "Product clicks"),
+    ...series.map((d) => row(d.date, d.views, d.clicks)),
+    "",
+    row("Top products by views"),
+    row("Product", "Views"),
+    ...byViews.map((p) => row(p.name, p.views)),
+    "",
+    row("Top products by clicks"),
+    row("Product", "Clicks"),
+    ...byClicks.map((p) => row(p.name, p.clicks)),
+    "",
+    row("Top countries"),
+    row("Country", "Visits"),
+    ...countries.map((c) => row(c.country, c.count)),
+    "",
+    row("Top referrers"),
+    row("Source", "Visits"),
+    ...referrers.map((r) => row(r.source ?? "Direct", r.count)),
+    "",
+    row("Devices"),
+    row("Device", "Visits"),
+    ...devices.map((d) => row(d.device, d.count)),
   ];
-  const lines = [header.join(",")];
 
-  for (const pv of pageViews) {
+  if (pageViews.length > 0 || productEvents.length > 0) {
     lines.push(
-      [
-        pv.createdAt.toISOString(),
-        "page_view",
-        "",
-        pv.path,
-        "",
-        "",
-        pv.referrer,
-        pv.country,
-        pv.sessionId,
-      ]
-        .map(csvCell)
-        .join(","),
+      "",
+      row("Raw tracked events"),
+      row("timestamp", "type", "event", "path", "product", "finish", "referrer", "country", "sessionId"),
     );
-  }
-
-  for (const e of productEvents) {
-    lines.push(
-      [
-        e.createdAt.toISOString(),
-        "product_event",
-        e.eventType,
-        e.path,
-        e.product?.name ?? "",
-        e.finishKey,
-        e.referrer,
-        "",
-        e.sessionId,
-      ]
-        .map(csvCell)
-        .join(","),
-    );
+    for (const pv of pageViews) {
+      lines.push(
+        row(
+          pv.createdAt.toISOString(),
+          "page_view",
+          "",
+          pv.path,
+          "",
+          "",
+          pv.referrer,
+          pv.country,
+          pv.sessionId,
+        ),
+      );
+    }
+    for (const e of productEvents) {
+      lines.push(
+        row(
+          e.createdAt.toISOString(),
+          "product_event",
+          e.eventType,
+          e.path,
+          e.product?.name ?? "",
+          e.finishKey,
+          e.referrer,
+          "",
+          e.sessionId,
+        ),
+      );
+    }
   }
 
   const csv = lines.join("\n");
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="steez-analytics-${days}d-${stamp}.csv"`,
+      "Content-Disposition": `attachment; filename="${tenant.slug}-analytics-${days}d-${stamp}.csv"`,
     },
   });
 }

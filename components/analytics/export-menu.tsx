@@ -75,7 +75,7 @@ export function ExportMenu({
         </DropdownMenuItem>
         <DropdownMenuSeparator className="my-1" />
         <DropdownMenuItem
-          render={<a href={`/api/export?range=${range}&format=csv`} />}
+          render={<a href={`/api/export?range=${range}&format=csv${demoParam}`} />}
           className="cursor-pointer rounded-xl px-2.5 py-2"
         >
           <FileSpreadsheet className="size-4 text-muted-foreground" aria-hidden="true" />
