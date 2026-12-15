@@ -8,9 +8,11 @@ const ORIGIN = "https://komibright.steez.digital";
 const PREFIX = "/api/komibright-live";
 const FILE_EXT = /\.[a-z0-9]{1,10}$/i;
 
+const ASSET_PREFIXES = "(?:_next|video|videos|images|frames|models|fonts|media|brand|audio)";
+
 function rewriteText(value: string) {
   return value
-    .replace(/(?<!\/api\/komibright-live)\/_next\//g, `${PREFIX}/_next/`)
+    .replace(new RegExp(`(?<!\\/api\\/komibright-live)\\/(?=${ASSET_PREFIXES}\\/)`, "g"), `${PREFIX}/`)
     .replace(/((?:src|href|poster|action)=["'])\/(?!\/|api\/komibright-live\/)/gi, `$1${PREFIX}/`)
     .replace(/url\((["']?)\/(?!\/|api\/komibright-live\/)/gi, `url($1${PREFIX}/`);
 }
@@ -41,16 +43,18 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   }
   const type = upstream.headers.get("content-type") ?? "application/octet-stream";
   const responseHeaders = new Headers({ "Content-Type": type, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" });
-  for (const name of ["content-range", "accept-ranges"]) {
+  for (const name of ["content-range", "accept-ranges", "content-length"]) {
     const value = upstream.headers.get(name);
     if (value) responseHeaders.set(name, value);
   }
   if (type.includes("text/html")) {
+    responseHeaders.delete("content-length");
     const html = rewriteText(await upstream.text()).replace(/<head([^>]*)>/i,
       `<head$1><base href="${PREFIX}/"><script>globalThis.TURBOPACK_CHUNK_BASE_PATH="${PREFIX}/_next/";</script>`);
     return new Response(html, { status: upstream.status, headers: responseHeaders });
   }
   if (type.includes("text/css") || type.includes("javascript")) {
+    responseHeaders.delete("content-length");
     return new Response(rewriteText(await upstream.text()), { status: upstream.status, headers: responseHeaders });
   }
   return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
