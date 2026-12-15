@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import {
   History,
   ImageIcon,
+  Maximize2,
+  Minimize2,
   Monitor,
   RefreshCw,
   RotateCcw,
@@ -89,6 +91,7 @@ export function LiveSplitEditor({
 }) {
   const router = useRouter();
   const [phone, setPhone] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [frameReady, setFrameReady] = useState(false);
   const [kind, setKind] = useState<"navigate" | "copy" | "media">("copy");
@@ -123,16 +126,29 @@ export function LiveSplitEditor({
   }, []);
 
   useEffect(() => {
-    if (selectedPos === null && selectedMediaId === null && !historyOpen) return;
+    if (selectedPos === null && selectedMediaId === null && !historyOpen && !fullscreen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        closePopup();
-        setHistoryOpen(false);
+        if (selectedPos !== null || selectedMediaId !== null || historyOpen) {
+          closePopup();
+          setHistoryOpen(false);
+        } else if (fullscreen) {
+          setFullscreen(false);
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectedPos, selectedMediaId, historyOpen, closePopup]);
+  }, [selectedPos, selectedMediaId, historyOpen, fullscreen, closePopup]);
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [fullscreen]);
 
   const canvasMediaSig =
     page === "home"
@@ -510,8 +526,18 @@ export function LiveSplitEditor({
 
   return (
     <div className="relative min-w-0">
-      <div className="cb-pane overflow-hidden">
-        <div className="flex flex-wrap items-center gap-3 border-b border-[var(--cb-line)] px-4 py-2.5 text-sm">
+      <div
+        className={
+          fullscreen
+            ? "fixed inset-0 z-[60] flex flex-col overflow-hidden bg-[var(--cb-bg)]"
+            : "cb-pane overflow-hidden"
+        }
+      >
+        <div
+          className={`flex shrink-0 flex-wrap items-center gap-3 border-b border-[var(--cb-line)] px-4 py-2.5 text-sm ${
+            fullscreen ? "bg-[var(--cb-float)]/95 backdrop-blur-xl" : ""
+          }`}
+        >
           <CorbelSegmented<"navigate" | "copy" | "media">
             small
             label={zh ? "编辑模式" : "Edit mode"}
@@ -567,6 +593,32 @@ export function LiveSplitEditor({
             </button>
             <button
               type="button"
+              onClick={() => setFullscreen((v) => !v)}
+              aria-pressed={fullscreen}
+              className={toolBtn}
+              title={
+                fullscreen
+                  ? zh
+                    ? "退出全屏 (Esc)"
+                    : "Exit full screen (Esc)"
+                  : zh
+                    ? "全屏编辑"
+                    : "Full screen"
+              }
+            >
+              {fullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+              <span className="max-sm:hidden">
+                {fullscreen
+                  ? zh
+                    ? "退出全屏"
+                    : "Exit full screen"
+                  : zh
+                    ? "全屏"
+                    : "Full screen"}
+              </span>
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 setFrameReady(false);
                 setReloadKey((k) => k + 1);
@@ -584,7 +636,9 @@ export function LiveSplitEditor({
 
         <div
           ref={viewportRef}
-          className="relative flex w-full justify-center overflow-hidden bg-muted/20"
+          className={`relative flex w-full justify-center bg-muted/20 ${
+            fullscreen ? "flex-1 overflow-auto" : "overflow-hidden"
+          }`}
         >
           <AnimatePresence>
             {!frameReady && (
@@ -606,14 +660,18 @@ export function LiveSplitEditor({
           </AnimatePresence>
           <div
             className="relative overflow-hidden bg-white shadow-sm"
-            style={{
-              width: containerWidth > 0 ? scaledWidth : "100%",
-              height: containerWidth > 0 ? scaledHeight : undefined,
-              aspectRatio:
-                containerWidth > 0
-                  ? undefined
-                  : `${targetWidth} / ${targetHeight}`,
-            }}
+            style={
+              fullscreen && !phone
+                ? { width: "100%", height: "100%" }
+                : {
+                    width: containerWidth > 0 ? scaledWidth : "100%",
+                    height: containerWidth > 0 ? scaledHeight : undefined,
+                    aspectRatio:
+                      containerWidth > 0
+                        ? undefined
+                        : `${targetWidth} / ${targetHeight}`,
+                  }
+            }
           >
             <iframe
               ref={frameRef}
@@ -622,12 +680,16 @@ export function LiveSplitEditor({
               onLoad={handleFrameLoad}
               title={zh ? "Kawada 实时网站" : "Live Kawada website"}
               className="block border-0 bg-white"
-              style={{
-                width: targetWidth,
-                height: targetHeight,
-                transform: `scale(${scale})`,
-                transformOrigin: "top left",
-              }}
+              style={
+                fullscreen && !phone
+                  ? { width: "100%", height: "100%" }
+                  : {
+                      width: targetWidth,
+                      height: targetHeight,
+                      transform: `scale(${scale})`,
+                      transformOrigin: "top left",
+                    }
+              }
             />
           </div>
         </div>

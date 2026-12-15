@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import {
   History,
   ImageIcon,
+  Maximize2,
+  Minimize2,
   Monitor,
   RefreshCw,
   RotateCcw,
@@ -93,6 +95,7 @@ export function KomibrightLiveEditor({
   const patching = useRef(false);
   const [width, setWidth] = useState(0);
   const [phone, setPhone] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const [reload, setReload] = useState(0);
   const [loaded, setLoaded] = useState(0);
   const [frameReady, setFrameReady] = useState(false);
@@ -123,18 +126,31 @@ export function KomibrightLiveEditor({
     setError("");
   }, []);
 
-  // Close pop-up on Escape.
+  // Close pop-up (or exit fullscreen if no pop-up is open) on Escape.
   useEffect(() => {
-    if (selected === null && !historyOpen) return;
+    if (selected === null && !historyOpen && !fullscreen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        closePopup();
-        setHistoryOpen(false);
+        if (selected !== null || historyOpen) {
+          closePopup();
+          setHistoryOpen(false);
+        } else if (fullscreen) {
+          setFullscreen(false);
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected, historyOpen, closePopup]);
+  }, [selected, historyOpen, fullscreen, closePopup]);
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [fullscreen]);
 
   useEffect(() => {
     const node = viewport.current;
@@ -453,8 +469,20 @@ export function KomibrightLiveEditor({
 
   return (
     <div className="relative min-w-0">
-      <CorbelLand i={0} as="div" className="cb-pane min-w-0 overflow-hidden">
-        <div className="flex flex-wrap items-center gap-3 border-b border-[var(--cb-line)] px-4 py-2.5 text-sm">
+      <CorbelLand
+        i={0}
+        as="div"
+        className={
+          fullscreen
+            ? "fixed inset-0 z-[60] flex flex-col overflow-hidden bg-[var(--cb-bg)]"
+            : "cb-pane min-w-0 overflow-hidden"
+        }
+      >
+        <div
+          className={`flex shrink-0 flex-wrap items-center gap-3 border-b border-[var(--cb-line)] px-4 py-2.5 text-sm ${
+            fullscreen ? "bg-[var(--cb-float)]/95 backdrop-blur-xl" : ""
+          }`}
+        >
           <CorbelSegmented<"navigate" | "copy" | "media">
             small
             label={zh ? "编辑模式" : "Edit mode"}
@@ -510,6 +538,32 @@ export function KomibrightLiveEditor({
             </button>
             <button
               type="button"
+              onClick={() => setFullscreen((value) => !value)}
+              aria-pressed={fullscreen}
+              className={toolBtn}
+              title={
+                fullscreen
+                  ? zh
+                    ? "退出全屏 (Esc)"
+                    : "Exit full screen (Esc)"
+                  : zh
+                    ? "全屏编辑"
+                    : "Full screen"
+              }
+            >
+              {fullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+              <span className="max-sm:hidden">
+                {fullscreen
+                  ? zh
+                    ? "退出全屏"
+                    : "Exit full screen"
+                  : zh
+                    ? "全屏"
+                    : "Full screen"}
+              </span>
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 setFrameReady(false);
                 setReload((value) => value + 1);
@@ -523,7 +577,9 @@ export function KomibrightLiveEditor({
         </div>
         <div
           ref={viewport}
-          className="relative flex w-full justify-center overflow-hidden bg-muted/20"
+          className={`relative flex w-full justify-center bg-muted/20 ${
+            fullscreen ? "flex-1 overflow-auto" : "overflow-hidden"
+          }`}
         >
           <AnimatePresence>
             {!frameReady && (
@@ -545,13 +601,17 @@ export function KomibrightLiveEditor({
           </AnimatePresence>
           <div
             className="overflow-hidden bg-white"
-            style={{
-              width: width ? Math.round(dimensions.width * scale) : "100%",
-              height: width ? Math.round(dimensions.height * scale) : undefined,
-              aspectRatio: width
-                ? undefined
-                : `${dimensions.width}/${dimensions.height}`,
-            }}
+            style={
+              fullscreen && !phone
+                ? { width: "100%", height: "100%" }
+                : {
+                    width: width ? Math.round(dimensions.width * scale) : "100%",
+                    height: width ? Math.round(dimensions.height * scale) : undefined,
+                    aspectRatio: width
+                      ? undefined
+                      : `${dimensions.width}/${dimensions.height}`,
+                  }
+            }
           >
             <iframe
               key={`${proxyUrl}-${reload}`}
@@ -560,12 +620,16 @@ export function KomibrightLiveEditor({
               onLoad={onFrameLoad}
               title={zh ? "KomiBright 实时网站" : "Live KomiBright website"}
               className="block border-0 bg-white"
-              style={{
-                width: dimensions.width,
-                height: dimensions.height,
-                transform: `scale(${scale})`,
-                transformOrigin: "top left",
-              }}
+              style={
+                fullscreen && !phone
+                  ? { width: "100%", height: "100%" }
+                  : {
+                      width: dimensions.width,
+                      height: dimensions.height,
+                      transform: `scale(${scale})`,
+                      transformOrigin: "top left",
+                    }
+              }
             />
           </div>
         </div>
