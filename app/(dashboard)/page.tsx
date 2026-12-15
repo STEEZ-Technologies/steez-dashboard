@@ -173,13 +173,12 @@ export default async function OverviewPage({
         action={
           <div className="flex flex-wrap items-center gap-2">
             <RangeTabs current={rangeStr} basePath="/" />
-            {!isDemo && (
-              <ExportMenu
-                range={rangeStr}
-                label={dict.actions.export}
-                zh={locale === "zh"}
-              />
-            )}
+            <ExportMenu
+              range={rangeStr}
+              label={dict.actions.export}
+              zh={locale === "zh"}
+              demo={isDemo}
+            />
           </div>
         }
       />

@@ -62,10 +62,13 @@ export function ViewsClicksChart({
   }
 
   return (
-    <div>
-      {/* `style` wins over AreaChart's default aspectRatio, so the caller's
-          fixed `height` still drives the box. */}
-      <AreaChart data={chartData} style={{ height, aspectRatio: "auto" }}>
+    <div className="flex h-full flex-col">
+      <div className="min-h-[240px] flex-1" style={{ minHeight: height }}>
+        <AreaChart
+          data={chartData}
+          className="h-full w-full"
+          style={{ height: "100%", aspectRatio: "auto" }}
+        >
         <Grid horizontal />
         <Area
           dataKey="views"
@@ -100,8 +103,9 @@ export function ViewsClicksChart({
           ]}
         />
       </AreaChart>
+      </div>
 
-      <Legend items={legendItems} className="mt-3 flex-row flex-wrap gap-x-4">
+      <Legend items={legendItems} className="mt-3 shrink-0 flex-row flex-wrap gap-x-4">
         <LegendItem className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <LegendMarker />
           <LegendLabel />

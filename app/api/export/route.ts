@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import {
   getDeviceBreakdown,
   getKpis,
+  getProductPerformance,
   getTopCountries,
   getTopProductsByClicks,
   getTopProductsByViews,
@@ -10,6 +11,7 @@ import {
   getUniqueVisitorCount,
   getViewsVsClicksByDay,
 } from "@/lib/analytics";
+import { dashboardDemo } from "@/lib/dashboard-demo";
 import { OPEN_LEAD_STATUSES } from "@/lib/enquiry-query";
 import { renderAnalyticsReportHtml } from "@/lib/export-report-html";
 
@@ -34,6 +36,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const rangeStr = url.searchParams.get("range") ?? "30";
   const format = (url.searchParams.get("format") ?? "csv").toLowerCase();
+  const useDemo = url.searchParams.get("demo") === "1";
   const days = ["7", "30", "90"].includes(rangeStr) ? Number(rangeStr) : 30;
   const since = daysAgo(days);
   const stamp = new Date().toISOString().slice(0, 10);
@@ -45,7 +48,8 @@ export async function GET(request: Request) {
     });
     const isKawada = tenant.slug === "kawada";
 
-    const [
+    /* eslint-disable prefer-const -- demo fallback overrides analytics series */
+    let [
       kpis,
       uniqueVisitors,
       series,
@@ -70,6 +74,20 @@ export async function GET(request: Request) {
         _count: { _all: true },
       }),
     ]);
+    /* eslint-enable prefer-const */
+
+    if (useDemo || (kpis.pageViews.value === 0 && kpis.productViews.value === 0)) {
+      const perf = await getProductPerformance(tenantId, days);
+      const demo = dashboardDemo(days, new Date(), perf);
+      kpis = demo.kpis;
+      uniqueVisitors = Math.round(demo.kpis.pageViews.value * 0.42);
+      series = demo.series;
+      byViews = demo.byViews;
+      byClicks = demo.byClicks;
+      countries = demo.countries;
+      referrers = demo.referrers;
+      devices = demo.devices;
+    }
 
     const enquiriesTotal = leadTotals.reduce((s, r) => s + r._count._all, 0);
     const enquiriesOpen = leadTotals
@@ -104,7 +122,7 @@ export async function GET(request: Request) {
         label: d.device.charAt(0).toUpperCase() + d.device.slice(1),
         count: d.count,
       })),
-      downloadHref: `/api/export?range=${days}&format=html`,
+      downloadHref: `/api/export?range=${days}&format=html${useDemo ? "&demo=1" : ""}`,
     });
 
     const headers: Record<string, string> = {

@@ -14,11 +14,14 @@ export function ExportMenu({
   range,
   label,
   zh = false,
+  demo = false,
 }: {
   range: string;
   label: string;
   zh?: boolean;
+  demo?: boolean;
 }) {
+  const demoParam = demo ? "&demo=1" : "";
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -39,7 +42,7 @@ export function ExportMenu({
         <DropdownMenuItem
           render={
             <a
-              href={`/api/export?range=${range}&format=report`}
+              href={`/api/export?range=${range}&format=report${demoParam}`}
               target="_blank"
               rel="noopener noreferrer"
             />
@@ -57,7 +60,7 @@ export function ExportMenu({
           </div>
         </DropdownMenuItem>
         <DropdownMenuItem
-          render={<a href={`/api/export?range=${range}&format=html`} />}
+          render={<a href={`/api/export?range=${range}&format=html${demoParam}`} />}
           className="cursor-pointer rounded-xl px-2.5 py-2"
         >
           <FileCode2 className="size-4 text-muted-foreground" aria-hidden="true" />
