@@ -32,6 +32,7 @@ export type GoogleReport = {
     leadEvents: TrafficEvent[];
   };
   searchConsole: null | (ReturnType<typeof summarizeSearchReport> & {
+    opportunityQueries: Array<{ query: string; clicks: number; impressions: number }>;
     trend: SearchPoint[];
     pages: SearchBreakdown[];
     countries: SearchBreakdown[];

@@ -7,6 +7,7 @@ import { Grid } from "@/components/charts/grid";
 import { XAxis } from "@/components/charts/x-axis";
 import { YAxis } from "@/components/charts/y-axis";
 import { ChartTooltip } from "@/components/charts/tooltip";
+import { ShareDonut } from "@/components/analytics/share-donut";
 import type { GoogleReport, ReportDays } from "@/lib/google-report-types";
 
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -43,6 +44,94 @@ function Ranking({ title, items, unit }: {
         {item.detail && <p className="mt-1 text-xs text-muted-foreground">{item.detail}</p>}
       </li>)}
     </ul> : <p className="mt-4 text-sm text-muted-foreground">No data returned for this period.</p>}
+  </section>;
+}
+
+function Distribution({ title, unit, items }: {
+  title: string;
+  unit: string;
+  items: Array<{ label: string; count: number }>;
+}) {
+  const slices = items.filter((item) => item.count > 0);
+  const visible = slices.slice(0, 5);
+  if (slices.length > 5) {
+    const count = slices.slice(5).reduce((sum, item) => sum + item.count, 0);
+    const other = visible.find((item) => item.label === "Other");
+    if (other) visible[visible.indexOf(other)] = { label: "Other", count: other.count + count };
+    else visible.push({ label: "Other", count });
+  }
+  return <section className="cb-pane min-w-0 rounded-[24px] p-5 sm:p-6">
+    <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+    <p className="mt-0.5 text-xs text-muted-foreground">{unit}</p>
+    <div className="mt-4">
+      <ShareDonut items={visible.map((item) => ({ label: item.label, value: item.count }))} centerLabel={unit} emptyLabel="No data returned for this period." />
+    </div>
+  </section>;
+}
+
+function HorizontalBars({ title, unit, items }: {
+  title: string;
+  unit: string;
+  items: Array<{ label: string; count: number }>;
+}) {
+  const rows = items.slice(0, 8);
+  const max = Math.max(1, ...rows.map((item) => item.count));
+  return <section className="cb-pane min-w-0 rounded-[24px] p-5 sm:p-6">
+    <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+    <p className="mt-0.5 text-xs text-muted-foreground">{unit}</p>
+    {rows.length ? <div className="mt-5">
+      <div className="space-y-3">
+        {rows.map((item) => <div key={item.label}>
+          <div className="mb-1 flex items-start justify-between gap-3 text-xs">
+            <span className="min-w-0 break-words font-medium">{item.label}</span>
+            <span className="shrink-0 tabular-nums text-muted-foreground">{format(item.count)}</span>
+          </div>
+          <div className="h-3 overflow-hidden rounded-full bg-[var(--cb-glass-2)]">
+            <div className="h-full rounded-full bg-[var(--chart-2)]" style={{ width: `${Math.max(0, item.count / max * 100)}%` }} />
+          </div>
+        </div>)}
+      </div>
+      <div className="mt-3 flex justify-between text-[11px] tabular-nums text-muted-foreground">
+        <span>0</span><span>{format(max)}</span>
+      </div>
+    </div> : <p className="mt-4 text-sm text-muted-foreground">No data returned for this period.</p>}
+  </section>;
+}
+
+function SearchOpportunity({ items }: { items: Array<{ query: string; clicks: number; impressions: number }> }) {
+  const [selected, setSelected] = useState(0);
+  const points = items.filter((item) => item.impressions > 0);
+  const maxX = Math.max(1, ...points.map((item) => item.impressions));
+  const maxY = Math.min(1, Math.max(0.1, Math.ceil(Math.max(0, ...points.map((item) => item.clicks / item.impressions)) * 10) / 10));
+  const activeIndex = Math.min(selected, points.length - 1);
+  const current = points[activeIndex];
+  return <section className="cb-pane min-w-0 rounded-[24px] p-5 sm:p-6">
+    <h3 className="text-lg font-semibold tracking-tight">Search opportunity map</h3>
+    <p className="mt-0.5 text-xs text-muted-foreground">Top queries · impressions vs click-through rate</p>
+    {current ? <>
+      <div className="relative mb-8 ml-12 mr-3 mt-7 h-48 border-b border-l border-[var(--cb-line-2)]">
+        {[0, 0.25, 0.5, 0.75, 1].map((fraction) => <div key={fraction}
+          className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-[var(--cb-line)]"
+          style={{ bottom: `${fraction * 100}%` }}>
+          <span className="absolute right-full top-0 mr-2 -translate-y-1/2 text-[10px] tabular-nums text-muted-foreground">{percent.format(fraction * maxY)}</span>
+        </div>)}
+        {points.map((item, index) => <button key={item.query} type="button"
+          aria-label={`${item.query}: ${format(item.impressions)} impressions, ${percent.format(item.clicks / item.impressions)} CTR`}
+          aria-pressed={index === activeIndex}
+          onClick={() => setSelected(index)}
+          className="absolute grid size-6 -translate-x-1/2 translate-y-1/2 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          style={{ left: `${item.impressions / maxX * 100}%`, bottom: `${item.clicks / item.impressions / maxY * 100}%` }}>
+          <span className={`rounded-full border-2 border-background bg-[var(--chart-1)] ${index === activeIndex ? "size-4" : "size-3"}`} />
+        </button>)}
+        <span className="absolute left-0 top-full mt-1 text-[10px] text-muted-foreground">0</span>
+        <span className="absolute right-0 top-full mt-1 text-[10px] tabular-nums text-muted-foreground">{format(maxX)} impressions</span>
+      </div>
+      <div className="rounded-xl bg-[var(--cb-glass-2)] p-3">
+        <p className="break-words text-sm font-semibold">{current.query}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{format(current.clicks)} clicks · {percent.format(current.clicks / current.impressions)} CTR</p>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Select a point to inspect its query.</p>
+    </> : <p className="mt-4 text-sm text-muted-foreground">No query impressions returned for this period.</p>}
   </section>;
 }
 
@@ -125,13 +214,13 @@ export function GoogleReportDashboard({ report, days, onDaysChange, loading, err
       </section>
       <Trend title="Traffic over time" points={ga.trend} measures={trafficMeasures} />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Ranking title="Top product pages" unit="Page views" items={ga.productPages.map((p) => ({ label: p.label, count: p.count }))} />
-        <Ranking title="Traffic channels" unit="Sessions by channel" items={ga.channels.map((p) => ({ label: p.label, count: p.count }))} />
+        <HorizontalBars title="Top product pages" unit="Page views" items={ga.productPages} />
+        <Distribution title="Traffic channels" unit="Sessions" items={ga.channels} />
         <Ranking title="Traffic sources" unit="Sessions by source / medium" items={ga.sources.map((p) => ({ label: p.label, count: p.count }))} />
         <Ranking title="Campaigns" unit="Sessions" items={ga.campaigns.map((p) => ({ label: p.label, count: p.count }))} />
         <Ranking title="Top landing pages" unit="Sessions" items={ga.landingPages.map((p) => ({ label: p.path, count: p.count, detail: `${format(p.keyEvents)} key events` }))} />
         <Ranking title="Visitor countries" unit="Active users" items={ga.countries.map((p) => ({ label: p.label, count: p.count }))} />
-        <Ranking title="Devices" unit="Active users" items={ga.devices.map((p) => ({ label: p.label, count: p.count }))} />
+        <Distribution title="Devices" unit="Active users" items={ga.devices} />
         <Ranking title="Key events" unit="Key event count" items={ga.keyEvents.map((p) => ({ label: p.name, count: p.keyEvents }))} />
         <Ranking title="Lead and form events" unit="Tracked event counts · events may overlap" items={ga.leadEvents.map((p) => ({ label: p.name, count: p.events, detail: `${format(p.keyEvents)} marked as key events` }))} />
       </div>
@@ -148,11 +237,12 @@ export function GoogleReportDashboard({ report, days, onDaysChange, loading, err
         ]} />
       </section>
       <Trend title="Search performance over time" points={search.trend} measures={searchMeasures} />
+      <SearchOpportunity items={search.opportunityQueries} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Ranking title="Top search queries" unit="Clicks" items={search.topQueries.map((p) => ({ label: p.query, count: p.clicks, detail: `${format(p.impressions)} impressions` }))} />
         <Ranking title="Top search pages" unit="Clicks" items={search.pages.map((p) => ({ label: p.label, count: p.clicks, detail: `${format(p.impressions)} impressions · position ${p.position.toFixed(1)}` }))} />
         <Ranking title="Search countries" unit="Clicks" items={search.countries.map((p) => ({ label: p.label, count: p.clicks, detail: `${format(p.impressions)} impressions` }))} />
-        <Ranking title="Search devices" unit="Clicks" items={search.devices.map((p) => ({ label: p.label, count: p.clicks, detail: `${format(p.impressions)} impressions` }))} />
+        <Distribution title="Search devices" unit="Clicks" items={search.devices.map((p) => ({ label: p.label, count: p.clicks }))} />
       </div>
     </div>}
   </div>;

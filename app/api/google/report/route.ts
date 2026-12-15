@@ -2,7 +2,7 @@ import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { getGoogleAccessToken, googleApi } from "@/lib/google-analytics";
 import { summarizeSearchReport, type SearchReport } from "@/lib/google-search-report";
-import { createRequestQueue, gaRows, searchBreakdown, searchTrend, trafficBreakdown, trafficEvents, trafficPages, trafficTrend, type GaReport } from "@/lib/google-report-helpers";
+import { createRequestQueue, gaRows, searchBreakdown, searchOpportunities, searchTrend, trafficBreakdown, trafficEvents, trafficPages, trafficTrend, type GaReport } from "@/lib/google-report-helpers";
 import type { GoogleReport, ReportDays } from "@/lib/google-report-types";
 
 export async function GET(request: Request) {
@@ -88,14 +88,15 @@ export async function GET(request: Request) {
     }
     const [totals, queries, trend, pages, countries, devices] = await Promise.all([
       optional("Search totals", search()),
-      optional("Search queries", search("query")),
+      optional("Search queries", search("query", 1000)),
       optional("Search trend", search("date", 100)),
       optional("Search pages", search("page")),
       optional("Search countries", search("country")),
       optional("Search devices", search("device")),
     ]);
     if (totals) result.searchConsole = {
-      ...summarizeSearchReport(totals, queries ?? {}),
+      ...summarizeSearchReport(totals, { rows: queries?.rows?.slice(0, 10) }),
+      opportunityQueries: searchOpportunities(queries),
       trend: searchTrend(trend), pages: searchBreakdown(pages), countries: searchBreakdown(countries), devices: searchBreakdown(devices),
     };
   }

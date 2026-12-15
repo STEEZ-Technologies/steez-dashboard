@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRequestQueue, gaDate, gaRows, searchBreakdown, searchTrend, trafficBreakdown, trafficEvents, trafficPages, trafficTrend } from "./google-report-helpers";
+import { createRequestQueue, gaDate, gaRows, searchBreakdown, searchOpportunities, searchTrend, trafficBreakdown, trafficEvents, trafficPages, trafficTrend } from "./google-report-helpers";
 
 describe("Google report mapping", () => {
   it("maps GA dates, metrics, and missing values", () => {
@@ -31,6 +31,14 @@ describe("Google report mapping", () => {
       { keys: ["2026-12-01"], clicks: 1, impressions: 5, position: 1 },
       { keys: ["other"], clicks: 0, impressions: 0, position: 1 },
     ] }).map((row) => row.date)).toEqual(["2026-12-01", "2026-12-02"]);
+  });
+
+  it("ranks opportunity queries by impressions", () => {
+    expect(searchOpportunities({ rows: [
+      { keys: ["low"], clicks: 8, impressions: 20, position: 1 },
+      { keys: ["high"], clicks: 2, impressions: 200, position: 4 },
+      { clicks: 0, impressions: 500, position: 2 },
+    ] }).map((row) => row.query)).toEqual(["high", "low"]);
   });
 });
 

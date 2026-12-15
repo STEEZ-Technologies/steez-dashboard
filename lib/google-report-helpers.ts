@@ -65,3 +65,10 @@ export function searchBreakdown(report: SearchReport | null): SearchBreakdown[] 
   return (report?.rows ?? []).filter((row) => row.keys?.[0])
     .map((row) => ({ label: row.keys![0], clicks: row.clicks, impressions: row.impressions, position: row.position }));
 }
+
+export function searchOpportunities(report: SearchReport | null) {
+  return (report?.rows ?? []).filter((row) => row.keys?.[0] && row.impressions > 0)
+    .sort((a, b) => b.impressions - a.impressions)
+    .slice(0, 12)
+    .map((row) => ({ query: row.keys![0], clicks: row.clicks, impressions: row.impressions }));
+}
