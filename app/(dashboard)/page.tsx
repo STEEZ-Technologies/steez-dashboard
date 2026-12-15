@@ -218,11 +218,11 @@ export default async function OverviewPage({
       )}
 
       <CorbelLand i={2} as="div" className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="flex flex-col lg:col-span-2">
           <CardHeader>
             <MetricTitle title={dict.overview.viewsVsClicks} info={dict.help.viewsVsClicks} />
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-1 flex-col">
             <ViewsClicksChart data={series} />
           </CardContent>
         </Card>
