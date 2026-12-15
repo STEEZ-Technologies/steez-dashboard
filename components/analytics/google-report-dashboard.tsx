@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Children, type ReactNode, useMemo, useState } from "react";
 import { AreaChart } from "@/components/charts/area-chart";
 import { Area } from "@/components/charts/area";
 import { Grid } from "@/components/charts/grid";
@@ -13,6 +13,14 @@ import type { GoogleReport, ReportDays } from "@/lib/google-report-types";
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
 const format = (value: number) => number.format(value);
+
+function ReportCards({ children }: { children: ReactNode }) {
+  return <div className="columns-1 gap-4 lg:columns-2">
+    {Children.map(children, (child) => <div className="mb-4 break-inside-avoid">
+      {child}
+    </div>)}
+  </div>;
+}
 
 function Metrics({ items }: { items: Array<{ label: string; value: string }> }) {
   return <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -213,7 +221,7 @@ export function GoogleReportDashboard({ report, days, onDaysChange, loading, err
         ]} /> : <p className="text-sm text-muted-foreground">Traffic totals unavailable.</p>}
       </section>
       <Trend title="Traffic over time" points={ga.trend} measures={trafficMeasures} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <ReportCards>
         <HorizontalBars title="Top product pages" unit="Page views" items={ga.productPages} />
         <Distribution title="Traffic channels" unit="Sessions" items={ga.channels} />
         <Ranking title="Traffic sources" unit="Sessions by source / medium" items={ga.sources.map((p) => ({ label: p.label, count: p.count }))} />
@@ -223,7 +231,7 @@ export function GoogleReportDashboard({ report, days, onDaysChange, loading, err
         <Distribution title="Devices" unit="Active users" items={ga.devices} />
         <Ranking title="Key events" unit="Key event count" items={ga.keyEvents.map((p) => ({ label: p.name, count: p.keyEvents }))} />
         <Ranking title="Lead and form events" unit="Tracked event counts · events may overlap" items={ga.leadEvents.map((p) => ({ label: p.name, count: p.events, detail: `${format(p.keyEvents)} marked as key events` }))} />
-      </div>
+      </ReportCards>
       <p className="text-xs text-muted-foreground">Lead reporting depends on GA4 event tracking. Product pages match paths containing /products/.</p>
     </div>}
     {search && <div className="space-y-4">
@@ -238,12 +246,12 @@ export function GoogleReportDashboard({ report, days, onDaysChange, loading, err
       </section>
       <Trend title="Search performance over time" points={search.trend} measures={searchMeasures} />
       <SearchOpportunity items={search.opportunityQueries} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <ReportCards>
         <Ranking title="Top search queries" unit="Clicks" items={search.topQueries.map((p) => ({ label: p.query, count: p.clicks, detail: `${format(p.impressions)} impressions` }))} />
         <Ranking title="Top search pages" unit="Clicks" items={search.pages.map((p) => ({ label: p.label, count: p.clicks, detail: `${format(p.impressions)} impressions · position ${p.position.toFixed(1)}` }))} />
         <Ranking title="Search countries" unit="Clicks" items={search.countries.map((p) => ({ label: p.label, count: p.clicks, detail: `${format(p.impressions)} impressions` }))} />
         <Distribution title="Search devices" unit="Clicks" items={search.devices.map((p) => ({ label: p.label, count: p.clicks }))} />
-      </div>
+      </ReportCards>
     </div>}
   </div>;
 }
