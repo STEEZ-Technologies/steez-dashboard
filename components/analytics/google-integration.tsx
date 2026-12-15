@@ -21,6 +21,7 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
   const [options, setOptions] = useState<GoogleOptions | null>(null);
   const [report, setReport] = useState<GoogleReport | null>(null);
   const [property, setProperty] = useState("");
+  const [manualProperty, setManualProperty] = useState(false);
   const [site, setSite] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError ?? "");
@@ -36,6 +37,7 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
       if (!response.ok) throw new Error(data.error ?? "Could not load Google properties");
       setOptions(data);
       setProperty(data.selectedPropertyId ?? "");
+      setManualProperty(Boolean(data.selectedPropertyId && !data.properties.some((item: { id: string }) => item.id === data.selectedPropertyId)));
       setSite(data.selectedSiteUrl ?? "");
       if (data.selectedPropertyId || data.selectedSiteUrl) {
         const reportResponse = await fetch("/api/google/report?days=30", { cache: "no-store" });
@@ -156,12 +158,24 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
         </div>
       </div>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted-foreground">
-          <span>GA4 property</span>
-          <div className="relative w-full min-w-0">
-            <select
+        <div className="grid min-w-0 content-start gap-1.5 text-xs font-semibold text-muted-foreground">
+          <label htmlFor="ga4-property">GA4 property</label>
+          {manualProperty ? (
+            <input
+              id="ga4-property"
+              inputMode="numeric"
+              pattern="[0-9]{5,20}"
+              placeholder="Numeric GA4 property ID"
               value={property}
-              onChange={(event) => setProperty(event.target.value)}
+              onChange={(event) => { setProperty(event.target.value.replace(/\D/g, "").slice(0, 20)); setSaved(false); }}
+              disabled={!canManage || busy}
+              className="h-10 w-full rounded-full bg-[var(--cb-glass-2)] px-4 text-sm font-normal text-foreground shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
+            />
+          ) : <div className="relative w-full min-w-0">
+            <select
+              id="ga4-property"
+              value={property}
+              onChange={(event) => { setProperty(event.target.value); setSaved(false); }}
               disabled={!canManage || busy}
               className="h-10 w-full min-w-0 cursor-pointer appearance-none truncate rounded-full bg-[var(--cb-glass-2)] pl-4 pr-10 text-sm font-normal text-foreground shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none transition-shadow focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -173,9 +187,22 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
               className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
-          </div>
-        </label>
-        <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted-foreground">
+          </div>}
+          {canManage && <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              if (manualProperty && !options?.properties.some((item) => item.id === property)) setProperty("");
+              setManualProperty(!manualProperty);
+              setSaved(false);
+            }}
+            className="w-fit text-left font-medium text-[var(--cb-primary-ink)] underline underline-offset-2 disabled:opacity-50"
+          >{manualProperty ? "Choose from list" : "Enter property ID manually"}</button>}
+          {options && options.properties.length === 0 && <p className="font-normal leading-relaxed">
+            No GA4 properties returned for {email}. Check that this account has access in Google Analytics. Find the numeric ID in Analytics → Admin → Property settings.
+          </p>}
+        </div>
+        <label className="grid min-w-0 content-start gap-1.5 text-xs font-semibold text-muted-foreground">
           <span>Search Console property</span>
           <div className="relative w-full min-w-0">
             <select
@@ -195,7 +222,7 @@ export function GoogleIntegration({ connected, email, canManage, initialError }:
           </div>
         </label>
       </div>
-      {options && options.properties.length === 0 && options.sites.length === 0 && <p className="mt-4 text-sm text-muted-foreground">No properties are shared with {email}. Share KomiBright GA4 and Search Console properties with this Google account, then refresh.</p>}
+      {options && options.sites.length === 0 && <p className="mt-4 text-sm text-muted-foreground">No Search Console properties returned for {email}. Check this account&apos;s Search Console access, then refresh.</p>}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {canManage && <button onClick={() => void save()} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50">{busy ? <LoaderCircle className="size-4 animate-spin" /> : saved ? <Check className="size-4" /> : null}{saved ? "Saved" : "Save properties"}</button>}
         {error && <p role="alert" className="text-sm text-[var(--cb-down)]">{error}</p>}
