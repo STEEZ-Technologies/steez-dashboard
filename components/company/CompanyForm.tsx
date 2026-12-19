@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
+import { FormActionButton } from "@/components/ui/form-action-button";
 import { LocalizedField } from "@/components/shared/localized-field";
 import { useT } from "@/lib/i18n/provider";
 import type { Locale } from "@/lib/localized";
@@ -55,10 +55,12 @@ export function CompanyForm({
   action,
   defaultValues: v,
   canEdit,
+  returnTo,
 }: {
   action: (prevState: string | undefined, formData: FormData) => Promise<string | undefined>;
   defaultValues: CompanyFormValues;
   canEdit: boolean;
+  returnTo?: string;
 }) {
   const [error, formAction, pending] = useActionState(action, undefined);
   const { dict } = useT();
@@ -75,6 +77,7 @@ export function CompanyForm({
         startTransition(() => formAction(data));
       }}
     >
+      {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       {/* A staff member sees the details but can't change them. */}
       <fieldset disabled={!canEdit} className="grid gap-6">
         <Card>
@@ -134,9 +137,9 @@ export function CompanyForm({
 
         {canEdit && (
           <div>
-            <Button type="submit" disabled={pending}>
-              {pending ? t.saving : t.save}
-            </Button>
+            <FormActionButton pending={pending} error={error} pendingLabel={t.saving}>
+              {t.save}
+            </FormActionButton>
           </div>
         )}
       </fieldset>

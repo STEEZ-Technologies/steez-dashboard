@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Bilingual } from "@/components/shared/language-tabs";
-import { Button } from "@/components/ui/button";
+import { FormActionButton } from "@/components/ui/form-action-button";
 import { Switch } from "@/components/ui/switch";
 import {
   Select,
@@ -47,6 +47,7 @@ export function GuideForm({
   defaultDistributorImageUrl,
   defaultCustomerImageUrl,
   submitLabel,
+  returnTo,
 }: {
   action: (
     prevState: string | undefined,
@@ -57,6 +58,7 @@ export function GuideForm({
   defaultDistributorImageUrl?: string;
   defaultCustomerImageUrl?: string;
   submitLabel: string;
+  returnTo?: string;
 }) {
   const [error, formAction, pending] = useActionState(action, undefined);
   const { dict } = useT();
@@ -75,6 +77,7 @@ export function GuideForm({
 
   return (
     <form action={formAction} className="max-w-2xl">
+      {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       <input type="hidden" name="reader" value={reader} />
       <input type="hidden" name="published" value={published ? "on" : ""} />
 
@@ -271,9 +274,9 @@ export function GuideForm({
           {error && <p className="text-sm text-destructive">{error}</p>}
 
           <div>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : submitLabel}
-            </Button>
+            <FormActionButton pending={pending} error={error}>
+              {submitLabel}
+            </FormActionButton>
             {!defaultValues?.slug && (
               <p className="mt-2 text-xs text-muted-foreground">
                 Save this first — you&apos;ll add the guide&apos;s body text on the next screen.

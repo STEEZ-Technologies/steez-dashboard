@@ -1,6 +1,7 @@
 import {
   LayoutDashboard,
   ChartNoAxesCombined,
+  FileText,
   Globe,
   Package,
   FolderTree,
@@ -30,6 +31,10 @@ export type NavItem = {
   /** Other routes that light this item up in the sidebar — the hidden pages
    *  that live under it. */
   activeFor?: string[];
+  /** Shown only on desktop viewports (>= lg). */
+  desktopOnly?: boolean;
+  /** Shown only on mobile viewports (< lg). */
+  mobileOnly?: boolean;
 };
 
 export const NAV_ITEMS: NavItem[] = [
@@ -67,6 +72,7 @@ export function isItemActive(pathname: string, item: NavItem): boolean {
 const ZH_NAV_LABELS: Record<string, string> = {
   "/": "概览",
   "/leads": "询盘",
+  "/content": "内容",
   "/products": "产品",
   "/categories": "分类",
   "/news": "新闻",
@@ -102,8 +108,17 @@ export function workspaceNav(tenantSlug: string, locale: string): NavItem[] {
       label: locale === "zh" ? "网站编辑" : "Website",
       icon: Globe,
       group: "Catalog",
+      desktopOnly: true,
     };
-    return base.flatMap((item) => item.group !== "Catalog" ? item.href === "/leads" ? [item, google] : [item] : item.href === "/products" ? [website, item] : []);
+    const content: NavItem = {
+      href: "/content",
+      activeFor: ["/content", "/news", "/resources", "/homepage", "/company"],
+      label: locale === "zh" ? "内容" : "Content",
+      icon: FileText,
+      group: "Catalog",
+      mobileOnly: true,
+    };
+    return base.flatMap((item) => item.group !== "Catalog" ? item.href === "/leads" ? [item, google] : [item] : item.href === "/products" ? [website, content, item] : []);
   }
   if (tenantSlug !== "kawada") return base;
   const kawadaCatalog: NavItem[] = [
@@ -113,6 +128,15 @@ export function workspaceNav(tenantSlug: string, locale: string): NavItem[] {
       label: locale === "zh" ? "网站编辑" : "Website",
       icon: Globe,
       group: "Catalog",
+      desktopOnly: true,
+    },
+    {
+      href: "/content",
+      activeFor: ["/content", "/news", "/homepage", "/company"],
+      label: locale === "zh" ? "内容" : "Content",
+      icon: FileText,
+      group: "Catalog",
+      mobileOnly: true,
     },
     {
       href: "/products",
@@ -128,5 +152,19 @@ export function workspaceNav(tenantSlug: string, locale: string): NavItem[] {
       : item.href === "/products"
         ? kawadaCatalog
         : [],
+  );
+}
+
+export function isWebsiteNavItem(item: NavItem): boolean {
+  return item.href === "/website" || item.href.startsWith("/website/");
+}
+
+export function desktopWorkspaceNav(tenantSlug: string, locale: string): NavItem[] {
+  return workspaceNav(tenantSlug, locale).filter((item) => !item.mobileOnly);
+}
+
+export function mobileWorkspaceNav(tenantSlug: string, locale: string): NavItem[] {
+  return workspaceNav(tenantSlug, locale).filter(
+    (item) => !item.desktopOnly && !isWebsiteNavItem(item),
   );
 }

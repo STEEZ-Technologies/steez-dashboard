@@ -64,7 +64,7 @@ const TOPIC_ROUTES: Record<string, string> = {
   news: "/news",
   resources: "/resources",
   documents: "/resources/documents",
-  homepage: "/website",
+  homepage: "/homepage",
   publishing: "/preview",
   company: "/company",
   team: "/team",
@@ -75,6 +75,7 @@ const QUICK_ACTIONS: {
   href: string;
   tone: "sky" | "mint" | "lemon" | "coral";
   icon: LucideIcon;
+  visibility?: "desktop" | "mobile";
   title: Record<HelpLocale, string>;
   desc: Record<HelpLocale, string>;
   cta: Record<HelpLocale, string>;
@@ -83,12 +84,25 @@ const QUICK_ACTIONS: {
     href: "/website",
     tone: "sky",
     icon: Globe,
+    visibility: "desktop",
     title: { en: "Edit live website", zh: "编辑实时网站" },
     desc: {
       en: "Switch between Navigate, Text, and Media modes to click-edit anything — or revert in History.",
       zh: "在浏览、文字和媒体模式间切换，点击页面任意内容即可修改，并可在历史记录中一键撤销。",
     },
     cta: { en: "Open editor", zh: "打开编辑器" },
+  },
+  {
+    href: "/content",
+    tone: "sky",
+    icon: Newspaper,
+    visibility: "mobile",
+    title: { en: "Manage site content", zh: "管理网站内容" },
+    desc: {
+      en: "Create and update news articles, events, resources, and company details right from mobile.",
+      zh: "在手机端直接新建和更新资讯文章、活动、资料和公司信息。",
+    },
+    cta: { en: "Open content", zh: "打开内容管理" },
   },
   {
     href: "/products",
@@ -230,8 +244,14 @@ export function HelpCenter({
         <section aria-label={locale === "zh" ? "常用操作" : "Quick start"} className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
           {QUICK_ACTIONS.map((card, i) => {
             const Icon = card.icon;
+            const visClass =
+              card.visibility === "desktop"
+                ? "hidden lg:block"
+                : card.visibility === "mobile"
+                  ? "lg:hidden"
+                  : "";
             return (
-              <CorbelLand key={card.href} i={i} as="div">
+              <CorbelLand key={card.href} i={i} as="div" className={visClass}>
                 <Link
                   href={card.href}
                   className={`cb-tile cb-${card.tone} group flex h-full flex-col justify-between gap-4 rounded-[22px] p-5 transition-transform duration-300 hover:-translate-y-0.5`}

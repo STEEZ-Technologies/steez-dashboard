@@ -26,6 +26,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 const NAV_LABEL_KEY: Record<string, keyof Dictionary["nav"]> = {
   "/": "overview",
   "/leads": "leads",
+  "/content": "content",
   "/products": "products",
   "/categories": "categories",
   "/news": "news",
@@ -129,7 +130,16 @@ export function AppSidebar({
                   const active = isItemActive(pathname, item);
                   const label = dict.nav[NAV_LABEL_KEY[item.href]] ?? item.label;
                   return (
-                    <SidebarMenuItem key={item.href}>
+                    <SidebarMenuItem
+                      key={item.href}
+                      className={
+                        item.desktopOnly
+                          ? "max-lg:hidden"
+                          : item.mobileOnly
+                            ? "lg:hidden"
+                            : undefined
+                      }
+                    >
                       <SidebarMenuButton
                         isActive={active}
                         tooltip={label}

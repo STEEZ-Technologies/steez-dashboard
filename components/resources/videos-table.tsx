@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Clapperboard, ExternalLink, Pencil, Trash2, ArrowUp, ArrowDown, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/link-button";
@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { deleteVideo, moveVideo } from "@/app/(dashboard)/resources/videos/actions";
+import { withReturnTo } from "@/lib/content-return-url";
 import { useT } from "@/lib/i18n/provider";
 
 export type VideoKindValue = "PRESS" | "DISTRIBUTOR" | "TRAINING" | "PRODUCT";
@@ -42,7 +43,7 @@ export type VideoRow = {
 
 // No thumbnails here on purpose: they come from i.ytimg.com, which is Google
 // and doesn't load in mainland China, where the client's staff work.
-export function VideosTable({ videos }: { videos: VideoRow[] }) {
+export function VideosTable({ videos, returnTo }: { videos: VideoRow[]; returnTo?: string }) {
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<VideoRow | null>(null);
   const { dict, locale } = useT();
@@ -71,7 +72,7 @@ export function VideosTable({ videos }: { videos: VideoRow[] }) {
         title={t.emptyTitle}
         description={t.emptyDesc}
         action={
-          <LinkButton href="/resources/videos/new">
+          <LinkButton href={withReturnTo("/resources/videos/new", returnTo)}>
             <Plus /> {dict.actions.newVideo}
           </LinkButton>
         }
@@ -148,7 +149,7 @@ export function VideosTable({ videos }: { videos: VideoRow[] }) {
                     size="icon-sm"
                     aria-label={dict.actions.edit}
                     title={dict.actions.edit}
-                    href={`/resources/videos/${v.id}/edit`}
+                    href={withReturnTo(`/resources/videos/${v.id}/edit`, returnTo)}
                   >
                     <Pencil className="size-4" />
                   </LinkButton>

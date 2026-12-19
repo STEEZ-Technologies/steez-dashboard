@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { FormActionButton } from "@/components/ui/form-action-button";
 import { Switch } from "@/components/ui/switch";
 import {
   Select,
@@ -48,6 +48,7 @@ export function ArticleForm({
   defaultValues,
   defaultImageUrl,
   submitLabel,
+  returnTo,
 }: {
   action: (
     prevState: string | undefined,
@@ -56,6 +57,7 @@ export function ArticleForm({
   defaultValues?: Partial<ArticleFormValues>;
   defaultImageUrl?: string;
   submitLabel: string;
+  returnTo?: string;
 }) {
   const [error, formAction, pending] = useActionState(action, undefined);
   const { dict } = useT();
@@ -77,6 +79,7 @@ export function ArticleForm({
 
   return (
     <form action={formAction} className="max-w-2xl">
+      {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       <input type="hidden" name="topic" value={topic} />
       <input type="hidden" name="published" value={published ? "on" : ""} />
 
@@ -261,9 +264,9 @@ export function ArticleForm({
           {error && <p className="text-sm text-destructive">{error}</p>}
 
           <div>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : submitLabel}
-            </Button>
+            <FormActionButton pending={pending} error={error}>
+              {submitLabel}
+            </FormActionButton>
             {!defaultValues?.slug && (
               <p className="mt-2 text-xs text-muted-foreground">
                 Save this first — you&apos;ll add the article&apos;s body text on the next screen.

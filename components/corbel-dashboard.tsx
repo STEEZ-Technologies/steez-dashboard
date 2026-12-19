@@ -15,7 +15,11 @@ import { CommandPalette } from "@/components/shell/command-palette";
 import { LanguageSwitcher } from "@/components/shell/language-switcher";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { signOutAction } from "@/app/(dashboard)/actions";
-import { workspaceNav, isItemActive } from "@/components/shell/nav-items";
+import {
+  desktopWorkspaceNav,
+  mobileWorkspaceNav,
+  isItemActive,
+} from "@/components/shell/nav-items";
 import { useT } from "@/lib/i18n/provider";
 import {
   useCallback,
@@ -1236,9 +1240,9 @@ export function CorbelWorkspace({
     [dark, reduce],
   );
 
-  const nav = useMemo(
-    () =>
-      workspaceNav(tenantSlug, locale).filter(
+  const filterVisible = useCallback(
+    (items: ReturnType<typeof desktopWorkspaceNav>) =>
+      items.filter(
         (item) =>
           item.inSidebar !== false &&
           (!item.superAdminOnly || isSuperAdmin) &&
@@ -1246,7 +1250,16 @@ export function CorbelWorkspace({
             item.group === "Workspace" ||
             item.group === "Platform"),
       ),
-    [tenantSlug, locale, isSuperAdmin, isPlatformWorkspace],
+    [isSuperAdmin, isPlatformWorkspace],
+  );
+
+  const nav = useMemo(
+    () => filterVisible(desktopWorkspaceNav(tenantSlug, locale)),
+    [filterVisible, tenantSlug, locale],
+  );
+  const mobileNav = useMemo(
+    () => filterVisible(mobileWorkspaceNav(tenantSlug, locale)),
+    [filterVisible, tenantSlug, locale],
   );
 
   // Upper pill bar holds primary content pages only; Settings & Help live in the left dock.
@@ -1261,10 +1274,13 @@ export function CorbelWorkspace({
 
   // Warm RSC payloads for all primary tabs & dock tools so switching pages is instant.
   useEffect(() => {
-    for (const item of nav) {
+    const seen = new Set<string>();
+    for (const item of [...nav, ...mobileNav]) {
+      if (seen.has(item.href)) continue;
+      seen.add(item.href);
       router.prefetch(item.href);
     }
-  }, [nav, router]);
+  }, [nav, mobileNav, router]);
 
   const navigateTo = useCallback(
     (href: string) => {
@@ -1741,12 +1757,7 @@ export function CorbelWorkspace({
                 >
                   <X size={20} />
                 </button>
-                {nav
-                  .filter(
-                    (item) =>
-                      !(tenantSlug === "komibright" && item.label === "Website"),
-                  )
-                  .map((item) => (
+                {mobileNav.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}

@@ -43,6 +43,7 @@ export async function createDocumentGroup(_prev: string | undefined, formData: F
   });
   await logAudit({ action: "documentGroup.create", entity: "documentGroup", entityId: created.id, detail: title.en });
   revalidatePath(PATH);
+  revalidatePath("/content");
   redirect(`${PATH}?flash=` + encodeURIComponent("Group added"));
 }
 
@@ -59,6 +60,7 @@ export async function updateDocumentGroup(id: string, _prev: string | undefined,
   });
   await logAudit({ action: "documentGroup.update", entity: "documentGroup", entityId: id, detail: title.en });
   revalidatePath(PATH);
+  revalidatePath("/content");
   redirect(`${PATH}?flash=` + encodeURIComponent("Group updated"));
 }
 
@@ -68,6 +70,7 @@ export async function deleteDocumentGroup(id: string) {
   await prisma.documentGroup.deleteMany({ where: { id, tenantId } });
   await logAudit({ action: "documentGroup.delete", entity: "documentGroup", entityId: id });
   revalidatePath(PATH);
+  revalidatePath("/content");
 }
 
 export async function moveDocumentGroup(id: string, direction: "up" | "down") {
@@ -84,6 +87,7 @@ export async function moveDocumentGroup(id: string, direction: "up" | "down") {
     prisma.documentGroup.update({ where: { id: b.id }, data: { sortOrder: a.sortOrder } }),
   ]);
   revalidatePath(PATH);
+  revalidatePath("/content");
 }
 
 async function documentData(formData: FormData, tenantId: string) {
@@ -125,6 +129,7 @@ export async function createDocument(_prev: string | undefined, formData: FormDa
     detail: (result.data.label as { en: string }).en,
   });
   revalidatePath(PATH);
+  revalidatePath("/content");
   redirect(`${PATH}?flash=` + encodeURIComponent("Document added"));
 }
 
@@ -154,6 +159,7 @@ export async function updateDocument(id: string, _prev: string | undefined, form
     detail: (result.data.label as { en: string }).en,
   });
   revalidatePath(PATH);
+  revalidatePath("/content");
   redirect(`${PATH}?flash=` + encodeURIComponent("Document updated"));
 }
 
@@ -162,6 +168,7 @@ export async function deleteDocument(id: string) {
   await prisma.document.deleteMany({ where: { id, tenantId } });
   await logAudit({ action: "document.delete", entity: "document", entityId: id });
   revalidatePath(PATH);
+  revalidatePath("/content");
 }
 
 export async function moveDocument(id: string, direction: "up" | "down") {
@@ -177,6 +184,7 @@ export async function moveDocument(id: string, direction: "up" | "down") {
     prisma.document.update({ where: { id: b.id }, data: { sortOrder: a.sortOrder } }),
   ]);
   revalidatePath(PATH);
+  revalidatePath("/content");
 }
 
 async function swap<T extends { id: string; sortOrder: number }>(

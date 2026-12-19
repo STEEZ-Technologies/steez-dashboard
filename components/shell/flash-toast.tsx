@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
-/** Fires a sonner toast from a `?flash=` search param set by Server Actions
+/** Fires a toast from a `?flash=` search param set by Server Actions
  * that redirect after a mutation, then strips it from the URL. */
 export function FlashToast() {
   const params = useSearchParams();

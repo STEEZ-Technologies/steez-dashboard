@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { LanguageScope, LanguageTabs } from "@/components/shared/language-tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getDictionary } from "@/lib/i18n";
+import { sanitizeContentReturn } from "@/lib/content-return-url";
 import { updateGuide } from "../../actions";
 import { HistoryCard } from "@/components/shared/HistoryCard";
 
@@ -18,10 +19,13 @@ function toStringArray(value: unknown): string[] | null {
 
 export default async function EditGuidePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ returnTo?: string }>;
 }) {
-  const { id } = await params;
+  const [{ id }, { returnTo: rawReturnTo }] = await Promise.all([params, searchParams]);
+  const returnTo = sanitizeContentReturn(rawReturnTo);
   const { tenantId } = await getTenantFromSession();
   const guide = await prisma.guide.findFirst({ where: { id, tenantId } });
   if (!guide) notFound();
@@ -42,14 +46,21 @@ export default async function EditGuidePage({
 
   return (
     <div className="corbel-stagger">
-      <PageHeader eyebrow="Catalog" title="Edit guide" description={guide.titleEn} backHref="/resources" backLabel="Resources" />
+      <PageHeader
+        eyebrow={dict.pages.resources.eyebrow}
+        title={dict.actions.edit}
+        description={guide.titleEn}
+        backHref={returnTo ?? "/resources"}
+        backLabel={returnTo?.startsWith("/content") ? dict.nav.content : dict.nav.resources}
+      />
       <CorbelLand i={0} as="div">
         <LanguageScope>
           <LanguageTabs />
 
           <GuideForm
             action={updateGuide.bind(null, guide.id)}
-            submitLabel="Save changes"
+            submitLabel={dict.actions.saveChanges}
+            returnTo={returnTo}
             defaultImageUrl={guide.imagePath ? getPublicUrl(guide.imagePath) : undefined}
             defaultDistributorImageUrl={
               guide.imageDistributorPath ? getPublicUrl(guide.imageDistributorPath) : undefined

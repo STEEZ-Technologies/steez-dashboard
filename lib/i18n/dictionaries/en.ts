@@ -1,6 +1,7 @@
 export const en = {
   nav: {
     overview: "Overview",
+    content: "Content",
     products: "Products",
     categories: "Categories",
     news: "News",
@@ -56,8 +57,14 @@ export const en = {
     products: "Products",
     goTo: "Go to",
   },
+  toast: {
+    regionLabel: "Notifications",
+    showLess: "Show less",
+    clear: "Clear",
+  },
   pages: {
     products: { eyebrow: "Catalog", title: "Products" },
+    content: { eyebrow: "Catalog", title: "Content" },
     categories: { eyebrow: "Catalog", title: "Categories" },
     news: { eyebrow: "Catalog", title: "News" },
     resources: { eyebrow: "Catalog", title: "Resources" },

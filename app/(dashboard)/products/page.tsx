@@ -86,7 +86,7 @@ export default async function ProductsPage() {
         description={`${products.length} ${products.length === 1 ? dict.products.countOne : dict.products.countOther}`}
         action={
           <div className="flex flex-wrap items-center gap-2">
-            {tenant.slug === "kawada" && <LinkButton variant="outline" href="/website/products">{dict.nav.products} · {dict.nav.homepage === "首页" ? "页面内容" : "Page content"}</LinkButton>}
+            {tenant.slug === "kawada" && <LinkButton variant="outline" className="hidden lg:inline-flex" href="/website/products">{dict.nav.products} · {dict.nav.homepage === "首页" ? "页面内容" : "Page content"}</LinkButton>}
             <ProductsMoreMenu canImportKawada={tenant.slug === "kawada" && role === "OWNER"} />
             <LinkButton size="lg" className="h-11 rounded-full px-5 text-sm font-semibold shadow-md" href="/products/new">
               <Plus className="size-4" /> {dict.actions.newProduct}

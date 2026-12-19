@@ -21,6 +21,7 @@ export function Breadcrumbs() {
 
   const LABELS: Record<string, string> = {
     "": dict.nav.overview,
+    content: dict.nav.content,
     products: dict.nav.products,
     categories: dict.nav.categories,
     analytics: dict.nav.analytics,

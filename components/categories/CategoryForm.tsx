@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { FormActionButton } from "@/components/ui/form-action-button";
 
 type CategoryFormValues = { slug: string; label: string; description: string };
 
@@ -52,9 +52,9 @@ export function CategoryForm({
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <div>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : submitLabel}
-            </Button>
+            <FormActionButton pending={pending} error={error}>
+              {submitLabel}
+            </FormActionButton>
           </div>
         </CardContent>
       </Card>

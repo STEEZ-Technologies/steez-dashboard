@@ -18,7 +18,8 @@ import {
   XCircle,
   type LucideIcon,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
+import { ActionButton } from "@/components/ui/action-button";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -166,13 +167,14 @@ export function LeadsTable({ leads, showBuyerFields, keepNew, now }: {
       currency: lead.dealCurrency ?? "USD",
     };
 
-  function saveDeal(lead: LeadRow) {
+  async function saveDeal(lead: LeadRow) {
     const d = dealDraft(lead);
-    startTransition(async () => {
-      const err = await updateLeadDeal(lead.id, d.value, d.currency);
-      if (err) toast.error(err);
-      else toast.success(t.dealSaved);
-    });
+    const err = await updateLeadDeal(lead.id, d.value, d.currency);
+    if (err) {
+      toast.error(err);
+      throw new Error(err);
+    }
+    toast.success(t.dealSaved);
   }
 
   function setStatus(lead: LeadRow, status: LeadRow["status"]) {
@@ -183,13 +185,14 @@ export function LeadsTable({ leads, showBuyerFields, keepNew, now }: {
     });
   }
 
-  function saveNotes(lead: LeadRow) {
+  async function saveNotes(lead: LeadRow) {
     const value = noteDrafts[lead.id] ?? lead.notes ?? "";
-    startTransition(async () => {
-      const err = await updateLeadNotes(lead.id, value);
-      if (err) toast.error(err);
-      else toast.success(t.notesSaved);
-    });
+    const err = await updateLeadNotes(lead.id, value);
+    if (err) {
+      toast.error(err);
+      throw new Error(err);
+    }
+    toast.success(t.notesSaved);
   }
 
   // Opening a lead is how you "read" it — auto-clear it from the NEW badge
@@ -392,15 +395,18 @@ export function LeadsTable({ leads, showBuyerFields, keepNew, now }: {
                                   setNoteDrafts((d) => ({ ...d, [lead.id]: e.target.value }))
                                 }
                               />
-                              <Button
-                                size="sm"
-                                variant="secondary"
-                                className="mt-2"
-                                disabled={pending}
-                                onClick={() => saveNotes(lead)}
-                              >
-                                {t.saveNotes}
-                              </Button>
+                              <div className="mt-2.5">
+                                <ActionButton
+                                  variant="primary"
+                                  size="sm"
+                                  pendingLabel={locale === "zh" ? "保存中…" : "Saving…"}
+                                  successLabel={locale === "zh" ? "已保存" : "Saved"}
+                                  resetAfter={2200}
+                                  onAction={() => saveNotes(lead)}
+                                >
+                                  {t.saveNotes}
+                                </ActionButton>
+                              </div>
 
                               <p className="eyebrow mb-1.5 mt-5">{t.deal}</p>
                               <div className="flex max-w-sm items-center gap-2">
@@ -437,14 +443,16 @@ export function LeadsTable({ leads, showBuyerFields, keepNew, now }: {
                                   }
                                   className="min-w-0 tabular-nums"
                                 />
-                                <Button
+                                <ActionButton
+                                  variant="primary"
                                   size="sm"
-                                  variant="secondary"
-                                  disabled={pending}
-                                  onClick={() => saveDeal(lead)}
+                                  pendingLabel={locale === "zh" ? "保存中…" : "Saving…"}
+                                  successLabel={locale === "zh" ? "已保存" : "Saved"}
+                                  resetAfter={2200}
+                                  onAction={() => saveDeal(lead)}
                                 >
                                   {t.saveDeal}
-                                </Button>
+                                </ActionButton>
                               </div>
                               <p className="mt-1.5 whitespace-normal text-xs text-muted-foreground">{t.dealHelp}</p>
                             </div>

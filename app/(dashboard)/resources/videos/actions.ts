@@ -7,7 +7,7 @@ import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { videoInputSchema, type VideoInput } from "@/lib/validation";
 import { logAudit } from "@/lib/audit";
-import { contentReturnPath } from "@/lib/komibright-content-return";
+import { appendFlash, contentReturnPath } from "@/lib/komibright-content-return";
 
 // A Short is a Short if either the link says so or the switch is on — a Short
 // shared as an ordinary watch link carries no /shorts/ to read.
@@ -56,8 +56,9 @@ export async function createVideo(
     detail: created.titleEn,
   });
   revalidatePath("/resources");
+  revalidatePath("/content");
   revalidatePath("/website/komibright/information");
-  redirect((await contentReturnPath(tenantId, "resources")) + "?flash=" + encodeURIComponent("Video added"));
+  redirect(appendFlash(await contentReturnPath(tenantId, "resources", formData.get("returnTo")), "Video added"));
 }
 
 export async function updateVideo(
@@ -86,8 +87,9 @@ export async function updateVideo(
     detail: parsed.data.titleEn,
   });
   revalidatePath("/resources");
+  revalidatePath("/content");
   revalidatePath("/website/komibright/information");
-  redirect((await contentReturnPath(tenantId, "resources")) + "?flash=" + encodeURIComponent("Video updated"));
+  redirect(appendFlash(await contentReturnPath(tenantId, "resources", formData.get("returnTo")), "Video updated"));
 }
 
 export async function deleteVideo(id: string) {
@@ -95,6 +97,7 @@ export async function deleteVideo(id: string) {
   await prisma.video.deleteMany({ where: { id, tenantId } });
   await logAudit({ action: "video.delete", entity: "video", entityId: id });
   revalidatePath("/resources");
+  revalidatePath("/content");
   revalidatePath("/website/komibright/information");
 }
 
@@ -120,5 +123,6 @@ export async function moveVideo(id: string, direction: "up" | "down") {
   ]);
 
   revalidatePath("/resources");
+  revalidatePath("/content");
   revalidatePath("/website/komibright/information");
 }

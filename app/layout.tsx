@@ -4,7 +4,8 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Toaster } from "@/components/ui/sonner";
+import { DashboardToaster } from "@/components/shell/dashboard-toaster";
+import { getDictionaryFor, getLocale } from "@/lib/i18n";
 
 // STEEZ brand type system: Inter for Latin, Noto Sans SC for Chinese.
 // next/font/google self-hosts at build time — GFW-safe.
@@ -43,14 +44,16 @@ export const metadata: Metadata = {
   description: "Manage your product catalog and see how buyers engage with it.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const dict = getDictionaryFor(locale);
   return (
     <html
-      lang="en"
+      lang={locale}
       suppressHydrationWarning
       className={cn(
         "h-full antialiased",
@@ -68,7 +71,11 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <TooltipProvider>{children}</TooltipProvider>
-          <Toaster position="top-right" richColors />
+          <DashboardToaster
+            regionLabel={dict.toast.regionLabel}
+            showLess={dict.toast.showLess}
+            clear={dict.toast.clear}
+          />
         </ThemeProvider>
       </body>
     </html>

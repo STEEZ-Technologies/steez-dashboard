@@ -4,7 +4,7 @@ import { startTransition, useActionState, useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { FormActionButton } from "@/components/ui/form-action-button";
 import { Switch } from "@/components/ui/switch";
 import {
   Select,
@@ -43,6 +43,7 @@ export function EventForm({
   defaultValues,
   defaultImageUrl,
   submitLabel,
+  returnTo,
 }: {
   action: (
     prevState: string | undefined,
@@ -51,6 +52,7 @@ export function EventForm({
   defaultValues?: Partial<EventFormValues>;
   defaultImageUrl?: string;
   submitLabel: string;
+  returnTo?: string;
 }) {
   const [error, formAction, pending] = useActionState(action, undefined);
   const { dict } = useT();
@@ -85,6 +87,7 @@ export function EventForm({
         startTransition(() => formAction(data));
       }}
     >
+      {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="dating" value={dating} />
       <input type="hidden" name="published" value={published ? "on" : ""} />
@@ -289,9 +292,9 @@ export function EventForm({
           {error && <p className="text-sm text-destructive">{error}</p>}
 
           <div>
-            <Button type="submit" disabled={pending}>
-              {pending ? t.saving : submitLabel}
-            </Button>
+            <FormActionButton pending={pending} error={error} pendingLabel={t.saving}>
+              {submitLabel}
+            </FormActionButton>
           </div>
         </CardContent>
       </Card>

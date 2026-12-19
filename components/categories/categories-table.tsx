@@ -15,7 +15,7 @@ import {
   Plus,
   Package,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import {
   DndContext,
   closestCenter,

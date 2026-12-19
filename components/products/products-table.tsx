@@ -19,7 +19,8 @@ import {
   EyeOff,
   ExternalLink,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
+import { ActionButton } from "@/components/ui/action-button";
 import {
   DndContext,
   closestCenter,
@@ -147,7 +148,7 @@ export function ProductsTable({
   const [toDelete, setToDelete] = useState<ProductRow | null>(null);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const { dict } = useT();
+  const { dict, locale } = useT();
   const t = dict.products;
 
   // Local ordering so drag-reorder feels instant; re-sync when server data
@@ -270,13 +271,11 @@ export function ProductsTable({
   }
   const selectedIds = useMemo(() => [...selected], [selected]);
 
-  function bulkSet(patch: { published?: boolean }, message: string) {
+  async function bulkSet(patch: { published?: boolean }, message: string) {
     const ids = selectedIds;
-    startTransition(async () => {
-      await bulkUpdateProducts(ids, patch);
-      setSelected(new Set());
-      toast.success(message);
-    });
+    await bulkUpdateProducts(ids, patch);
+    toast.success(message);
+    window.setTimeout(() => setSelected(new Set()), 900);
   }
 
   return (
@@ -338,25 +337,29 @@ export function ProductsTable({
             <span className="text-sm font-semibold">
               {selectedIds.length} {t.selected}
             </span>
-            <div className="ml-auto flex flex-wrap gap-2">
-              <Button
-                variant="outline"
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              <ActionButton
+                variant="primary"
                 size="sm"
-                className="rounded-full"
-                disabled={pending}
-                onClick={() => bulkSet({ published: true }, dict.actions.publish)}
+                icon={<Eye />}
+                pendingLabel={locale === "zh" ? "发布中…" : "Publishing…"}
+                successLabel={locale === "zh" ? "已发布" : "Published"}
+                resetAfter={1800}
+                onAction={() => bulkSet({ published: true }, dict.actions.publish)}
               >
-                <Eye className="size-4" /> {dict.actions.publish}
-              </Button>
-              <Button
-                variant="outline"
+                {dict.actions.publish}
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
                 size="sm"
-                className="rounded-full"
-                disabled={pending}
-                onClick={() => bulkSet({ published: false }, dict.actions.unpublish)}
+                icon={<EyeOff />}
+                pendingLabel={locale === "zh" ? "更新中…" : "Updating…"}
+                successLabel={locale === "zh" ? "已取消发布" : "Unpublished"}
+                resetAfter={1800}
+                onAction={() => bulkSet({ published: false }, dict.actions.unpublish)}
               >
-                <EyeOff className="size-4" /> {dict.actions.unpublish}
-              </Button>
+                {dict.actions.unpublish}
+              </ActionButton>
               <Button
                 variant="destructive"
                 size="sm"

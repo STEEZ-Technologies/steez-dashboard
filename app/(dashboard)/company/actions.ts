@@ -9,6 +9,7 @@ import { getDictionary } from "@/lib/i18n";
 import { companyProfileInputSchema, officeInputSchema } from "@/lib/validation";
 import { localizedFromForm, type LocalizedText } from "@/lib/localized";
 import { logAudit } from "@/lib/audit";
+import { appendFlash, contentReturnPath } from "@/lib/komibright-content-return";
 
 // Owner-only, like workspace settings: these are where the site sends a
 // buyer, and a typo here routes enquiries to the wrong inbox.
@@ -54,7 +55,8 @@ export async function updateCompanyProfile(_prevState: string | undefined, formD
 
   await logAudit({ action: "company.update", entity: "company", detail: input.email ?? undefined });
   revalidatePath("/company");
-  redirect("/company?flash=" + encodeURIComponent("Company details saved"));
+  revalidatePath("/content");
+  redirect(appendFlash(await contentReturnPath(tenantId, "company", formData.get("returnTo")), "Company details saved"));
 }
 
 function officeData(formData: FormData) {
@@ -108,7 +110,8 @@ export async function createOffice(_prevState: string | undefined, formData: For
     detail: (result.data.name as LocalizedText).en,
   });
   revalidatePath("/company");
-  redirect("/company?flash=" + encodeURIComponent("Office added"));
+  revalidatePath("/content");
+  redirect(appendFlash(await contentReturnPath(tenantId, "company", formData.get("returnTo")), "Office added"));
 }
 
 export async function updateOffice(id: string, _prevState: string | undefined, formData: FormData) {
@@ -132,7 +135,8 @@ export async function updateOffice(id: string, _prevState: string | undefined, f
     detail: (result.data.name as LocalizedText).en,
   });
   revalidatePath("/company");
-  redirect("/company?flash=" + encodeURIComponent("Office updated"));
+  revalidatePath("/content");
+  redirect(appendFlash(await contentReturnPath(tenantId, "company", formData.get("returnTo")), "Office updated"));
 }
 
 export async function deleteOffice(id: string) {
@@ -142,6 +146,7 @@ export async function deleteOffice(id: string) {
   await prisma.office.deleteMany({ where: { id, tenantId } });
   await logAudit({ action: "office.delete", entity: "office", entityId: id });
   revalidatePath("/company");
+  revalidatePath("/content");
 }
 
 export async function moveOffice(id: string, direction: "up" | "down") {
@@ -162,4 +167,5 @@ export async function moveOffice(id: string, direction: "up" | "down") {
     prisma.office.update({ where: { id: swap.id }, data: { sortOrder: current.sortOrder } }),
   ]);
   revalidatePath("/company");
+  revalidatePath("/content");
 }

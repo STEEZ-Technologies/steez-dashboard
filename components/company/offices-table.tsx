@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { MapPin, Pencil, Trash2, ArrowUp, ArrowDown, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/link-button";
@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { deleteOffice, moveOffice } from "@/app/(dashboard)/company/actions";
+import { withReturnTo } from "@/lib/content-return-url";
 import { useT } from "@/lib/i18n/provider";
 
 export type OfficeRow = {
@@ -37,7 +38,15 @@ export type OfficeRow = {
   published: boolean;
 };
 
-export function OfficesTable({ offices, canEdit }: { offices: OfficeRow[]; canEdit: boolean }) {
+export function OfficesTable({
+  offices,
+  canEdit,
+  returnTo,
+}: {
+  offices: OfficeRow[];
+  canEdit: boolean;
+  returnTo?: string;
+}) {
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<OfficeRow | null>(null);
   const { dict, locale } = useT();
@@ -60,7 +69,7 @@ export function OfficesTable({ offices, canEdit }: { offices: OfficeRow[]; canEd
         description={t.emptyDesc}
         action={
           canEdit ? (
-            <LinkButton href="/company/offices/new">
+            <LinkButton href={withReturnTo("/company/offices/new", returnTo)}>
               <Plus /> {t.newOffice}
             </LinkButton>
           ) : undefined
@@ -129,7 +138,7 @@ export function OfficesTable({ offices, canEdit }: { offices: OfficeRow[]; canEd
                     size="icon-sm"
                     aria-label={dict.actions.edit}
                     title={dict.actions.edit}
-                    href={`/company/offices/${o.id}/edit`}
+                    href={withReturnTo(`/company/offices/${o.id}/edit`, returnTo)}
                   >
                     <Pencil className="size-4" />
                   </LinkButton>

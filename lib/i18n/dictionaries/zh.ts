@@ -3,6 +3,7 @@ import type { Dictionary } from "./en";
 export const zh: Dictionary = {
   nav: {
     overview: "总览",
+    content: "内容",
     products: "产品",
     categories: "分类",
     news: "资讯",
@@ -58,8 +59,14 @@ export const zh: Dictionary = {
     products: "产品",
     goTo: "前往",
   },
+  toast: {
+    regionLabel: "通知",
+    showLess: "收起",
+    clear: "清除",
+  },
   pages: {
     products: { eyebrow: "产品目录", title: "产品" },
+    content: { eyebrow: "内容管理", title: "内容" },
     categories: { eyebrow: "产品目录", title: "分类" },
     news: { eyebrow: "产品目录", title: "资讯" },
     resources: { eyebrow: "产品目录", title: "资料" },

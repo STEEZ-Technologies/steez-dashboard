@@ -12,9 +12,10 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { workspaceNav } from "./nav-items";
+import { desktopWorkspaceNav, mobileWorkspaceNav } from "./nav-items";
 import { requestDashboardNavigation } from "@/lib/dashboard-navigation";
 import { useT } from "@/lib/i18n/provider";
+import { useIsMobileShell } from "@/hooks/use-mobile";
 
 type SearchResult = {
   products: { id: string; name: string; model: string }[];
@@ -32,10 +33,17 @@ export function CommandPalette({ tenantSlug }: { tenantSlug: string }) {
   const results = query.trim() ? fetched : NO_RESULTS;
   const router = useRouter();
   const { dict, locale } = useT();
+  const isMobileShell = useIsMobileShell();
+  const navItems = isMobileShell
+    ? mobileWorkspaceNav(tenantSlug, locale)
+    : desktopWorkspaceNav(tenantSlug, locale);
   const NAV_LABEL_KEY: Record<string, keyof typeof dict.nav> = {
     "/": "overview",
+    "/content": "content",
     "/products": "products",
     "/categories": "categories",
+    "/news": "news",
+    "/resources": "resources",
     "/homepage": "homepage",
     "/help": "help",
     "/company": "company",
@@ -75,6 +83,7 @@ export function CommandPalette({ tenantSlug }: { tenantSlug: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
+        aria-label={dict.actions.search}
         className="inline-flex h-11 items-center gap-2.5 rounded-full bg-[var(--cb-glass)] px-3.5 text-[13px] font-medium text-muted-foreground shadow-[inset_0_0_0_1px_var(--cb-rim)] backdrop-blur-md transition-colors hover:bg-[var(--cb-glass-2)] hover:text-foreground sm:px-4"
       >
         <Search className="size-4 shrink-0" />
@@ -119,7 +128,7 @@ export function CommandPalette({ tenantSlug }: { tenantSlug: string }) {
             </>
           )}
           <CommandGroup heading={dict.command.navigate}>
-            {workspaceNav(tenantSlug, locale).map((item) => (
+            {navItems.map((item) => (
               <CommandItem
                 key={item.href}
                 onSelect={() => go(item.href)}

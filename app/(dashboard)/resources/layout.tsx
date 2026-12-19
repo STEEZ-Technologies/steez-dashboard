@@ -5,6 +5,6 @@ import { getTenantFromSession } from "@/lib/tenant";
 export default async function ResourcesLayout({ children }: { children: React.ReactNode }) {
   const { tenantId } = await getTenantFromSession();
   const tenant = await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { slug: true } });
-  if (tenant.slug === "kawada") redirect("/website/home");
+  if (tenant.slug === "kawada") redirect("/content");
   return children;
 }

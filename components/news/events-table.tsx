@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { CalendarDays, Pencil, Trash2, ArrowUp, ArrowDown, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/link-button";
@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { deleteNewsEvent, moveNewsEvent } from "@/app/(dashboard)/news/events/actions";
+import { withReturnTo } from "@/lib/content-return-url";
 import { useT } from "@/lib/i18n/provider";
 
 export type NewsEventKindValue = "EXHIBITION" | "VISIT" | "PRESS" | "PRODUCT";
@@ -40,7 +41,7 @@ export type NewsEventRow = {
   published: boolean;
 };
 
-export function EventsTable({ events }: { events: NewsEventRow[] }) {
+export function EventsTable({ events, returnTo }: { events: NewsEventRow[]; returnTo?: string }) {
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<NewsEventRow | null>(null);
   const { dict } = useT();
@@ -68,7 +69,7 @@ export function EventsTable({ events }: { events: NewsEventRow[] }) {
         title={t.emptyTitle}
         description={t.emptyDesc}
         action={
-          <LinkButton href="/news/events/new">
+          <LinkButton href={withReturnTo("/news/events/new", returnTo)}>
             <Plus /> {dict.actions.newEvent}
           </LinkButton>
         }
@@ -140,7 +141,7 @@ export function EventsTable({ events }: { events: NewsEventRow[] }) {
                     size="icon-sm"
                     aria-label={dict.actions.edit}
                     title={dict.actions.edit}
-                    href={`/news/events/${e.id}/edit`}
+                    href={withReturnTo(`/news/events/${e.id}/edit`, returnTo)}
                   >
                     <Pencil className="size-4" />
                   </LinkButton>

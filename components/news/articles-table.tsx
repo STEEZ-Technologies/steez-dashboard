@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Newspaper, Pencil, Trash2, ArrowUp, ArrowDown, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/link-button";
@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { deleteArticle, moveArticle } from "@/app/(dashboard)/news/actions";
+import { withReturnTo } from "@/lib/content-return-url";
 import { useT } from "@/lib/i18n/provider";
 
 export type ArticleTopicValue =
@@ -43,7 +44,15 @@ export type ArticleRow = {
   published: boolean;
 };
 
-export function ArticlesTable({ articles, companyLabel }: { articles: ArticleRow[]; companyLabel?: string }) {
+export function ArticlesTable({
+  articles,
+  companyLabel,
+  returnTo,
+}: {
+  articles: ArticleRow[];
+  companyLabel?: string;
+  returnTo?: string;
+}) {
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<ArticleRow | null>(null);
   const { dict } = useT();
@@ -72,7 +81,7 @@ export function ArticlesTable({ articles, companyLabel }: { articles: ArticleRow
         title={t.emptyTitle}
         description={t.emptyDesc}
         action={
-          <LinkButton href="/news/new">
+          <LinkButton href={withReturnTo("/news/new", returnTo)}>
             <Plus /> {dict.actions.newArticle}
           </LinkButton>
         }
@@ -136,7 +145,7 @@ export function ArticlesTable({ articles, companyLabel }: { articles: ArticleRow
                     size="icon-sm"
                     aria-label={dict.actions.edit}
                     title={dict.actions.edit}
-                    href={`/news/${a.id}/edit`}
+                    href={withReturnTo(`/news/${a.id}/edit`, returnTo)}
                   >
                     <Pencil className="size-4" />
                   </LinkButton>

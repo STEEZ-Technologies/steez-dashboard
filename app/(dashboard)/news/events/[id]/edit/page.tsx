@@ -7,16 +7,20 @@ import { EventForm } from "@/components/news/EventForm";
 import { PageHeader } from "@/components/shell/page-header";
 import { LanguageScope, LanguageTabs } from "@/components/shared/language-tabs";
 import { getDictionary, getLocale } from "@/lib/i18n";
+import { sanitizeContentReturn } from "@/lib/content-return-url";
 import { updateNewsEvent } from "../../actions";
 
 const isoDay = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 
 export default async function EditEventPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ returnTo?: string }>;
 }) {
-  const { id } = await params;
+  const [{ id }, { returnTo: rawReturnTo }] = await Promise.all([params, searchParams]);
+  const returnTo = sanitizeContentReturn(rawReturnTo);
   const { tenantId } = await getTenantFromSession();
   const event = await prisma.newsEvent.findFirst({ where: { id, tenantId } });
   if (!event) notFound();
@@ -28,8 +32,8 @@ export default async function EditEventPage({
       <PageHeader
         title={t.editTitle}
         description={locale === "zh" && event.titleZh ? event.titleZh : event.titleEn}
-        backHref="/news"
-        backLabel={dict.nav.news}
+        backHref={returnTo ?? "/news"}
+        backLabel={returnTo?.startsWith("/content") ? dict.nav.content : dict.nav.news}
       />
       <CorbelLand i={0} as="div">
         <LanguageScope>
@@ -37,6 +41,7 @@ export default async function EditEventPage({
           <EventForm
             action={updateNewsEvent.bind(null, event.id)}
             submitLabel={dict.actions.saveChanges}
+            returnTo={returnTo}
             defaultImageUrl={event.imagePath ? getPublicUrl(event.imagePath) : undefined}
             defaultValues={{
               slug: event.slug,

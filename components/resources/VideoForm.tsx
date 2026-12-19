@@ -4,7 +4,7 @@ import { startTransition, useActionState, useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { FormActionButton } from "@/components/ui/form-action-button";
 import { Switch } from "@/components/ui/switch";
 import {
   Select,
@@ -31,6 +31,7 @@ export function VideoForm({
   action,
   defaultValues,
   submitLabel,
+  returnTo,
 }: {
   action: (
     prevState: string | undefined,
@@ -38,6 +39,7 @@ export function VideoForm({
   ) => Promise<string | undefined>;
   defaultValues?: Partial<VideoFormValues>;
   submitLabel: string;
+  returnTo?: string;
 }) {
   const [error, formAction, pending] = useActionState(action, undefined);
   const { dict } = useT();
@@ -68,6 +70,7 @@ export function VideoForm({
         startTransition(() => formAction(data));
       }}
     >
+      {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="short" value={short ? "on" : ""} />
       <input type="hidden" name="published" value={published ? "on" : ""} />
@@ -149,9 +152,9 @@ export function VideoForm({
           {error && <p className="text-sm text-destructive">{error}</p>}
 
           <div>
-            <Button type="submit" disabled={pending}>
-              {pending ? t.saving : submitLabel}
-            </Button>
+            <FormActionButton pending={pending} error={error} pendingLabel={t.saving}>
+              {submitLabel}
+            </FormActionButton>
           </div>
         </CardContent>
       </Card>

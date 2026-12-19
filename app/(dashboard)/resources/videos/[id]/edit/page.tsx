@@ -7,14 +7,18 @@ import { VideoForm } from "@/components/resources/VideoForm";
 import { PageHeader } from "@/components/shell/page-header";
 import { LanguageScope, LanguageTabs } from "@/components/shared/language-tabs";
 import { getDictionary, getLocale } from "@/lib/i18n";
+import { sanitizeContentReturn } from "@/lib/content-return-url";
 import { updateVideo } from "../../actions";
 
 export default async function EditVideoPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ returnTo?: string }>;
 }) {
-  const { id } = await params;
+  const [{ id }, { returnTo: rawReturnTo }] = await Promise.all([params, searchParams]);
+  const returnTo = sanitizeContentReturn(rawReturnTo);
   const { tenantId } = await getTenantFromSession();
   const video = await prisma.video.findFirst({ where: { id, tenantId } });
   if (!video) notFound();
@@ -26,8 +30,8 @@ export default async function EditVideoPage({
       <PageHeader
         title={t.editTitle}
         description={locale === "zh" && video.titleZh ? video.titleZh : video.titleEn}
-        backHref="/resources"
-        backLabel={dict.nav.resources}
+        backHref={returnTo ?? "/resources"}
+        backLabel={returnTo?.startsWith("/content") ? dict.nav.content : dict.nav.resources}
       />
       <CorbelLand i={0} as="div">
         <LanguageScope>
@@ -35,6 +39,7 @@ export default async function EditVideoPage({
           <VideoForm
             action={updateVideo.bind(null, video.id)}
             submitLabel={dict.actions.saveChanges}
+            returnTo={returnTo}
             defaultValues={{
               video: youTubeUrl(video.youtubeId, video.short),
               short: video.short,

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { UserPlus, Trash2, MoreHorizontal, Pencil } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

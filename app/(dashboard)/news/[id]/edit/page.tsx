@@ -10,14 +10,23 @@ import { LanguageScope, LanguageTabs } from "@/components/shared/language-tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { updateArticle } from "../../actions";
 import { HistoryCard } from "@/components/shared/HistoryCard";
+import { getDictionary } from "@/lib/i18n";
+import { sanitizeContentReturn } from "@/lib/content-return-url";
 
 export default async function EditArticlePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ returnTo?: string }>;
 }) {
-  const { id } = await params;
-  const { tenantId } = await getTenantFromSession();
+  const [{ id }, { returnTo: rawReturnTo }, { tenantId }, dict] = await Promise.all([
+    params,
+    searchParams,
+    getTenantFromSession(),
+    getDictionary(),
+  ]);
+  const returnTo = sanitizeContentReturn(rawReturnTo);
   const article = await prisma.article.findFirst({ where: { id, tenantId } });
   if (!article) notFound();
 
@@ -36,13 +45,20 @@ export default async function EditArticlePage({
 
   return (
     <div className="corbel-stagger">
-      <PageHeader eyebrow="Catalog" title="Edit article" description={article.titleEn} backHref="/news" backLabel="News" />
+      <PageHeader
+        eyebrow={dict.pages.news.eyebrow}
+        title={dict.actions.edit}
+        description={article.titleEn}
+        backHref={returnTo ?? "/news"}
+        backLabel={returnTo?.startsWith("/content") ? dict.nav.content : dict.nav.news}
+      />
       <CorbelLand i={0} as="div">
         <LanguageScope>
           <LanguageTabs />
           <ArticleForm
             action={updateArticle.bind(null, article.id)}
-            submitLabel="Save changes"
+            submitLabel={dict.actions.saveChanges}
+            returnTo={returnTo}
             defaultImageUrl={article.imagePath ? getPublicUrl(article.imagePath) : undefined}
             defaultValues={{
               slug: article.slug,

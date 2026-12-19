@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {

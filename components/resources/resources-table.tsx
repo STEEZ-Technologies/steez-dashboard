@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { BookOpen, Pencil, Trash2, ArrowUp, ArrowDown, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/link-button";
@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { deleteGuide, moveGuide } from "@/app/(dashboard)/resources/actions";
+import { withReturnTo } from "@/lib/content-return-url";
 import { useT } from "@/lib/i18n/provider";
 
 export type GuideRow = {
@@ -35,7 +36,7 @@ export type GuideRow = {
   published: boolean;
 };
 
-export function ResourcesTable({ guides }: { guides: GuideRow[] }) {
+export function ResourcesTable({ guides, returnTo }: { guides: GuideRow[]; returnTo?: string }) {
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<GuideRow | null>(null);
   const { dict } = useT();
@@ -61,7 +62,7 @@ export function ResourcesTable({ guides }: { guides: GuideRow[] }) {
         title={t.emptyTitle}
         description={t.emptyDesc}
         action={
-          <LinkButton href="/resources/new">
+          <LinkButton href={withReturnTo("/resources/new", returnTo)}>
             <Plus /> {dict.actions.newGuide}
           </LinkButton>
         }
@@ -123,7 +124,7 @@ export function ResourcesTable({ guides }: { guides: GuideRow[] }) {
                     size="icon-sm"
                     aria-label={dict.actions.edit}
                     title={dict.actions.edit}
-                    href={`/resources/${g.id}/edit`}
+                    href={withReturnTo(`/resources/${g.id}/edit`, returnTo)}
                   >
                     <Pencil className="size-4" />
                   </LinkButton>

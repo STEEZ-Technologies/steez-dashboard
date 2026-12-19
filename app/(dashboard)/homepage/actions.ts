@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db";
 import { getDictionary } from "@/lib/i18n";
 import { homeContentFromForm } from "@/lib/home-content";
 import { logAudit } from "@/lib/audit";
+import { appendFlash, contentReturnPath } from "@/lib/komibright-content-return";
 
 export async function updateHomeContent(_prev: string | undefined, formData: FormData) {
   const { tenantId } = await getTenantFromSession();
@@ -32,5 +33,6 @@ export async function updateHomeContent(_prev: string | undefined, formData: For
   await prisma.homeContent.upsert({ where: { tenantId }, create: { tenantId, ...data }, update: data });
   await logAudit({ action: "homeContent.update", entity: "homeContent", entityId: tenantId, detail: result.data.heroTitle.en });
   revalidatePath("/homepage");
-  redirect("/homepage?flash=" + encodeURIComponent(t.saved));
+  revalidatePath("/content");
+  redirect(appendFlash(await contentReturnPath(tenantId, "homepage", formData.get("returnTo")), t.saved));
 }

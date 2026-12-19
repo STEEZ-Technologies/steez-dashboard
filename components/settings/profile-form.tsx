@@ -4,7 +4,8 @@ import { useActionState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { toast } from "@/components/liquid-glass/glass-toast";
+import { FormActionButton } from "@/components/ui/form-action-button";
 import { ImageUploadField } from "@/components/shared/ImageUploadField";
 import { updateProfile } from "@/app/(dashboard)/settings/actions";
 import { useT } from "@/lib/i18n/provider";
@@ -22,7 +23,7 @@ export function ProfileForm({
   placeholderUrls?: string[];
 }) {
   const [error, formAction, pending] = useActionState(updateProfile, undefined);
-  const { dict } = useT();
+  const { dict, locale } = useT();
 
   return (
     <Card className="max-w-xl">
@@ -51,9 +52,16 @@ export function ProfileForm({
           />
           {error && <p className="text-sm text-destructive">{error}</p>}
           <div>
-            <Button type="submit" disabled={pending}>
-              {pending ? dict.settings.saving : dict.settings.saveProfile}
-            </Button>
+            <FormActionButton
+              pending={pending}
+              error={error}
+              pendingLabel={dict.settings.saving}
+              onSuccess={() =>
+                toast.success(locale === "zh" ? "个人资料已保存" : "Profile saved")
+              }
+            >
+              {dict.settings.saveProfile}
+            </FormActionButton>
           </div>
         </form>
       </CardContent>

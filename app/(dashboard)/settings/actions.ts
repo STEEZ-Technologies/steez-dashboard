@@ -38,7 +38,7 @@ export async function updateTenantSettings(
 
   revalidatePath("/settings");
   revalidatePath("/", "layout");
-  redirect("/settings?flash=" + encodeURIComponent("Settings saved"));
+  return undefined;
 }
 
 // Display name and profile picture. Only ever the signed-in user's own row —
@@ -67,7 +67,7 @@ export async function updateProfile(
 
   revalidatePath("/settings");
   revalidatePath("/", "layout");
-  redirect("/settings?flash=" + encodeURIComponent("Profile saved"));
+  return undefined;
 }
 
 export async function changePassword(
@@ -90,7 +90,7 @@ export async function changePassword(
   await logAudit({ action: "account.password_change", entity: "user", entityId: user.id });
 
   revalidatePath("/settings");
-  redirect("/settings?flash=" + encodeURIComponent("Password changed"));
+  return undefined;
 }
 
 /**

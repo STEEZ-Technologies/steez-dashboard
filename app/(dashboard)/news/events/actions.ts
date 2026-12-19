@@ -7,7 +7,7 @@ import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
 import { newsEventInputSchema, type NewsEventInput } from "@/lib/validation";
 import { logAudit } from "@/lib/audit";
-import { contentReturnPath } from "@/lib/komibright-content-return";
+import { appendFlash, contentReturnPath } from "@/lib/komibright-content-return";
 
 // Every optional field written explicitly, null when blank — so clearing a
 // field in the form clears it here, and switching "When" to "No date" drops
@@ -67,8 +67,9 @@ export async function createNewsEvent(
     detail: created.titleEn,
   });
   revalidatePath("/news");
+  revalidatePath("/content");
   revalidatePath("/website/komibright/news");
-  redirect((await contentReturnPath(tenantId, "news")) + "?flash=" + encodeURIComponent("Event created"));
+  redirect(appendFlash(await contentReturnPath(tenantId, "news", formData.get("returnTo")), "Event created"));
 }
 
 export async function updateNewsEvent(
@@ -97,8 +98,9 @@ export async function updateNewsEvent(
     detail: parsed.data.titleEn,
   });
   revalidatePath("/news");
+  revalidatePath("/content");
   revalidatePath("/website/komibright/news");
-  redirect((await contentReturnPath(tenantId, "news")) + "?flash=" + encodeURIComponent("Event updated"));
+  redirect(appendFlash(await contentReturnPath(tenantId, "news", formData.get("returnTo")), "Event updated"));
 }
 
 export async function deleteNewsEvent(id: string) {
@@ -106,6 +108,7 @@ export async function deleteNewsEvent(id: string) {
   await prisma.newsEvent.deleteMany({ where: { id, tenantId } });
   await logAudit({ action: "newsEvent.delete", entity: "newsEvent", entityId: id });
   revalidatePath("/news");
+  revalidatePath("/content");
   revalidatePath("/website/komibright/news");
 }
 
@@ -131,5 +134,6 @@ export async function moveNewsEvent(id: string, direction: "up" | "down") {
   ]);
 
   revalidatePath("/news");
+  revalidatePath("/content");
   revalidatePath("/website/komibright/news");
 }

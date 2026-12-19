@@ -1,10 +1,9 @@
 "use client";
 
-import { useTransition } from "react";
 import Link from "next/link";
 import { CloudUpload, TriangleAlert } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { ActionButton } from "@/components/ui/action-button";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { publishToLive } from "@/app/(dashboard)/actions";
 import { useT } from "@/lib/i18n/provider";
 
@@ -21,23 +20,26 @@ export function PublishBanner({
   configured: boolean;
   canPublish: boolean;
 }) {
-  const { dict } = useT();
+  const { dict, locale } = useT();
   const t = dict.publish;
-  const [pending, startTransition] = useTransition();
 
   if (pendingCount === 0) return null;
 
-  function publish() {
-    startTransition(async () => {
-      const err = await publishToLive();
-      if (err === "NOT_CONFIGURED") toast.error(t.notConfigured);
-      else if (err) toast.error(err);
-      else toast.success(t.published);
-    });
+  async function publish() {
+    const err = await publishToLive();
+    if (err === "NOT_CONFIGURED") {
+      toast.error(t.notConfigured);
+      throw new Error(err);
+    }
+    if (err) {
+      toast.error(err);
+      throw new Error(err);
+    }
+    toast.success(t.published);
   }
 
   return (
-    <div className="glass mb-4 flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3">
+    <div className="cb-pane mb-4 flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-[var(--cb-text)]">
       <TriangleAlert className="size-4 shrink-0 text-[var(--gold)]" />
       <p className="text-sm">
         <span className="font-semibold tabular-nums">{pendingCount}</span>{" "}
@@ -49,14 +51,19 @@ export function PublishBanner({
         </Link>
         {configured ? (
           canPublish ? (
-            <Button size="sm" onClick={publish} disabled={pending}>
-              <CloudUpload className="size-4" />
-              {pending ? t.publishing : t.publishNow}
-            </Button>
+            <ActionButton
+              variant="primary"
+              size="sm"
+              icon={<CloudUpload />}
+              pendingLabel={t.publishing}
+              successLabel={locale === "zh" ? "已发布" : "Published"}
+              resetAfter={2500}
+              onAction={publish}
+            >
+              {t.publishNow}
+            </ActionButton>
           ) : null
         ) : (
-          // The hook is STEEZ's to connect (from /admin), so there's nothing
-          // for the client to go and fix.
           <span className="text-sm text-muted-foreground">{t.notConfigured}</span>
         )}
       </div>

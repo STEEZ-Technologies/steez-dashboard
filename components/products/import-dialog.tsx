@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
-import { Upload, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { useRef, useState } from "react";
+import { Upload } from "lucide-react";
+import { ActionButton } from "@/components/ui/action-button";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -39,9 +40,8 @@ export function ImportDialog({
   const [rows, setRows] = useState<ImportRow[] | null>(null);
   const [fileName, setFileName] = useState("");
   const [summary, setSummary] = useState<ImportSummary | null>(null);
-  const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
-  const { dict } = useT();
+  const { dict, locale } = useT();
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -53,19 +53,17 @@ export function ImportDialog({
     setRows(parsed);
   }
 
-  function handleImport() {
-    if (!rows) return;
-    startTransition(async () => {
-      const result = await importProductsCsv(rows);
-      setSummary(result);
-      if (result.errors.length === 0) {
-        toast.success(
-          dict.import.resultSummary
-            .replace("{created}", String(result.created))
-            .replace("{updated}", String(result.updated)),
-        );
-      }
-    });
+  async function handleImport() {
+    if (!rows) throw new Error("NO_ROWS");
+    const result = await importProductsCsv(rows);
+    setSummary(result);
+    if (result.errors.length === 0) {
+      toast.success(
+        dict.import.resultSummary
+          .replace("{created}", String(result.created))
+          .replace("{updated}", String(result.updated)),
+      );
+    }
   }
 
   function reset() {
@@ -139,13 +137,18 @@ export function ImportDialog({
           <Button variant="outline" onClick={() => setOpen(false)}>
             {dict.import.close}
           </Button>
-          <Button
-            onClick={handleImport}
-            disabled={!rows || pending || !!summary}
+          <ActionButton
+            variant="primary"
+            size="sm"
+            icon={<Upload />}
+            pendingLabel={dict.import.importing}
+            successLabel={locale === "zh" ? "已导入" : "Imported"}
+            resetKey={fileName}
+            disabled={!rows || !!summary}
+            onAction={handleImport}
           >
-            {pending ? <Loader2 className="size-4 animate-spin" /> : <Upload />}
-            {pending ? dict.import.importing : dict.import.import}
-          </Button>
+            {dict.import.import}
+          </ActionButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

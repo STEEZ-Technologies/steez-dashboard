@@ -4,7 +4,8 @@ import { useActionState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { toast } from "@/components/liquid-glass/glass-toast";
+import { FormActionButton } from "@/components/ui/form-action-button";
 import { updateTenantSettings } from "@/app/(dashboard)/settings/actions";
 import { useT } from "@/lib/i18n/provider";
 
@@ -20,7 +21,7 @@ export function SettingsForm({
   canManage: boolean;
 }) {
   const [error, formAction, pending] = useActionState(updateTenantSettings, undefined);
-  const { dict } = useT();
+  const { dict, locale } = useT();
 
   return (
     <form action={formAction} className="max-w-xl">
@@ -46,9 +47,16 @@ export function SettingsForm({
           {error && <p className="text-sm text-destructive">{error}</p>}
           {canManage ? (
             <div>
-              <Button type="submit" disabled={pending}>
-                {pending ? dict.settings.saving : dict.settings.saveChanges}
-              </Button>
+              <FormActionButton
+                pending={pending}
+                error={error}
+                pendingLabel={dict.settings.saving}
+                onSuccess={() =>
+                  toast.success(locale === "zh" ? "设置已保存" : "Settings saved")
+                }
+              >
+                {dict.settings.saveChanges}
+              </FormActionButton>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">

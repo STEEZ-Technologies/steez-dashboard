@@ -4,7 +4,7 @@ import { startTransition, useActionState, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { FormActionButton } from "@/components/ui/form-action-button";
 import { Switch } from "@/components/ui/switch";
 import { LocalizedField } from "@/components/shared/localized-field";
 import { useT } from "@/lib/i18n/provider";
@@ -33,11 +33,13 @@ export function OfficeForm({
   defaultValues: v,
   submitLabel,
   canEdit,
+  returnTo,
 }: {
   action: (prevState: string | undefined, formData: FormData) => Promise<string | undefined>;
   defaultValues?: Partial<OfficeFormValues>;
   submitLabel: string;
   canEdit: boolean;
+  returnTo?: string;
 }) {
   const [error, formAction, pending] = useActionState(action, undefined);
   const { dict } = useT();
@@ -61,6 +63,7 @@ export function OfficeForm({
         startTransition(() => formAction(data));
       }}
     >
+      {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       <input type="hidden" name="showMap" value={showMap ? "on" : ""} />
       <input type="hidden" name="published" value={published ? "on" : ""} />
 
@@ -101,9 +104,9 @@ export function OfficeForm({
 
             {canEdit && (
               <div>
-                <Button type="submit" disabled={pending}>
-                  {pending ? t.saving : submitLabel}
-                </Button>
+                <FormActionButton pending={pending} error={error} pendingLabel={t.saving}>
+                  {submitLabel}
+                </FormActionButton>
               </div>
             )}
           </CardContent>

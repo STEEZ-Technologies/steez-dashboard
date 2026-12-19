@@ -4,7 +4,7 @@ import { startTransition, useActionState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { FormActionButton } from "@/components/ui/form-action-button";
 import { LocalizedField } from "@/components/shared/localized-field";
 import { useT } from "@/lib/i18n/provider";
 import type { Locale } from "@/lib/localized";
@@ -20,9 +20,11 @@ export type HomeContentFormValues = {
 export function HomeContentForm({
   action,
   defaultValues: v,
+  returnTo,
 }: {
   action: (prevState: string | undefined, formData: FormData) => Promise<string | undefined>;
   defaultValues: HomeContentFormValues;
+  returnTo?: string;
 }) {
   const [error, formAction, pending] = useActionState(action, undefined);
   const { dict } = useT();
@@ -37,6 +39,7 @@ export function HomeContentForm({
         startTransition(() => formAction(data));
       }}
     >
+      {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       <Card>
         <CardHeader>
           <CardTitle>{t.hero}</CardTitle>
@@ -79,9 +82,9 @@ export function HomeContentForm({
 
       {error && <p className="text-sm text-destructive">{error}</p>}
       <div>
-        <Button type="submit" disabled={pending}>
-          {pending ? t.saving : dict.actions.saveChanges}
-        </Button>
+        <FormActionButton pending={pending} error={error} pendingLabel={t.saving}>
+          {dict.actions.saveChanges}
+        </FormActionButton>
       </div>
     </form>
   );
