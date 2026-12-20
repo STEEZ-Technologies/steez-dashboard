@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   }
   if (!auth) return Response.json({ error: "Google is not connected" }, { status: 409 });
   const requested = Number(new URL(request.url).searchParams.get("days"));
-  const days: ReportDays = requested === 7 || requested === 90 ? requested : 30;
+  const days: ReportDays = requested === 7 || requested === 14 || requested === 90 ? requested : 30;
   const startDate = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
   const endDate = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
   const warnings: string[] = [];

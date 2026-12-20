@@ -1,6 +1,6 @@
 import type { summarizeSearchReport } from "./google-search-report";
 
-export type ReportDays = 7 | 30 | 90;
+export type ReportDays = 7 | 14 | 30 | 90;
 export type TrafficTotals = {
   activeUsers: number;
   sessions: number;

@@ -194,7 +194,7 @@ export function GoogleReportDashboard({ report, days, onDaysChange, loading, err
         <p className="mt-1 text-sm text-muted-foreground">Completed days from your connected Google properties.</p>
       </div>
       <div className="flex gap-1 rounded-full bg-[var(--cb-glass-2)] p-1" aria-label="Report period">
-        {([7, 30, 90] as const).map((value) => <button key={value} type="button" aria-pressed={days === value}
+        {([7, 14, 30, 90] as const).map((value) => <button key={value} type="button" aria-pressed={days === value}
           onClick={() => onDaysChange(value)}
           className={`rounded-full px-3 py-2 text-sm font-semibold ${days === value ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
           {value} days

@@ -42,6 +42,13 @@ describe("Google report route", () => {
     expect(report.searchConsole.topQueries[0].query).toBe("example");
   });
 
+  it("supports the 14-day period", async () => {
+    const response = await GET(new Request("https://dashboard.example/api/google/report?days=14"));
+    const report = await response.json();
+    expect(response.status).toBe(200);
+    expect(report.days).toBe(14);
+  });
+
   it("keeps other reports when one Google request fails", async () => {
     const original = mocks.googleApi.getMockImplementation()!;
     mocks.googleApi.mockImplementation(async (url: string, _token: string, init: RequestInit) => {
