@@ -16,6 +16,7 @@ export function RangeTabs({
   const { dict } = useT();
   const ranges = [
     { id: "7", label: dict.analytics.range7 },
+    { id: "14", label: dict.analytics.range14 },
     { id: "30", label: dict.analytics.range30 },
     { id: "90", label: dict.analytics.range90 },
   ];

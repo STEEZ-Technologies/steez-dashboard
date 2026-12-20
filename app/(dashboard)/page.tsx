@@ -48,7 +48,7 @@ import { MetricTitle } from "@/components/shared/info-tip";
 import { humanizePath } from "@/lib/analytics-helpers";
 import { dashboardDemo } from "@/lib/dashboard-demo";
 
-const ALLOWED = new Set(["7", "30", "90"]);
+const ALLOWED = new Set(["7", "14", "30", "90"]);
 
 // Sites whose visit id is held in memory and dies on a reload or new tab
 // (KomiBright stores nothing on the visitor's device), so a distinct session

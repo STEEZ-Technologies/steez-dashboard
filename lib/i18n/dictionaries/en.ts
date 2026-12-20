@@ -470,6 +470,7 @@ export const en = {
     deviceMobile: "Mobile",
     deviceTablet: "Tablet",
     range7: "7 days",
+    range14: "14 days",
     range30: "30 days",
     range90: "90 days",
   },

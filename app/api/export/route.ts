@@ -37,7 +37,7 @@ export async function GET(request: Request) {
   const rangeStr = url.searchParams.get("range") ?? "30";
   const format = (url.searchParams.get("format") ?? "csv").toLowerCase();
   const useDemo = url.searchParams.get("demo") === "1";
-  const days = ["7", "30", "90"].includes(rangeStr) ? Number(rangeStr) : 30;
+  const days = ["7", "14", "30", "90"].includes(rangeStr) ? Number(rangeStr) : 30;
   const since = daysAgo(days);
   const stamp = new Date().toISOString().slice(0, 10);
 

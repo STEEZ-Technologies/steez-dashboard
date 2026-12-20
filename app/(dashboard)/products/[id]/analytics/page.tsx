@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { MetricTitle } from "@/components/shared/info-tip";
 import { getDictionary } from "@/lib/i18n";
 
-const ALLOWED = new Set(["7", "30", "90"]);
+const ALLOWED = new Set(["7", "14", "30", "90"]);
 
 export default async function ProductAnalyticsPage({
   params,

@@ -465,6 +465,7 @@ export const zh: Dictionary = {
     deviceMobile: "移动端",
     deviceTablet: "平板",
     range7: "7 天",
+    range14: "14 天",
     range30: "30 天",
     range90: "90 天",
   },
