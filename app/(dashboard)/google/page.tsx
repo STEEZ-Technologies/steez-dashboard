@@ -2,32 +2,33 @@ import { notFound } from "next/navigation";
 import { TriangleAlert } from "lucide-react";
 import { getTenantFromSession } from "@/lib/tenant";
 import { prisma } from "@/lib/db";
+import { getDictionary } from "@/lib/i18n";
 import { PageHeader } from "@/components/shell/page-header";
 import { CorbelLand } from "@/components/corbel-dashboard";
 import { GoogleIntegration } from "@/components/analytics/google-integration";
 import { googleOAuthConfigured } from "@/lib/google-analytics";
 
-const ERROR_COPY: Record<string, string> = {
-  google_not_configured: "Google OAuth client is not configured yet.",
-  google_consent_denied: "Google account access was cancelled.",
-  google_state_invalid: "Connection expired or could not be verified. Start again.",
-  google_refresh_token_missing: "Google did not return a refresh token. Reconnect and approve offline access.",
-  google_connection_failed: "Google connection failed. Check OAuth settings and try again.",
-};
-
 export default async function GoogleAnalyticsPage({ searchParams }: { searchParams: Promise<{ connected?: string; error?: string }> }) {
-  const session = await getTenantFromSession();
+  const [session, dict] = await Promise.all([getTenantFromSession(), getDictionary()]);
+  const g = dict.google;
   const tenant = await prisma.tenant.findUniqueOrThrow({ where: { id: session.tenantId }, select: { slug: true } });
   if (tenant.slug !== "komibright") notFound();
   const [connection, query] = await Promise.all([
     prisma.googleAnalyticsConnection.findUnique({ where: { tenantId: session.tenantId }, select: { googleEmail: true } }),
     searchParams,
   ]);
-  const oauthError = query.error ? ERROR_COPY[query.error] ?? "Google connection failed." : undefined;
-  const configurationError = !googleOAuthConfigured() ? "OAuth credentials still need setup in Google Cloud." : undefined;
+  const errorCopy: Record<string, string> = {
+    google_not_configured: g.errNotConfigured,
+    google_consent_denied: g.errConsentDenied,
+    google_state_invalid: g.errStateInvalid,
+    google_refresh_token_missing: g.errRefreshTokenMissing,
+    google_connection_failed: g.errConnectionFailed,
+  };
+  const oauthError = query.error ? errorCopy[query.error] ?? g.errConnectionFallback : undefined;
+  const configurationError = !googleOAuthConfigured() ? g.errConfigMissing : undefined;
 
   return <div className="corbel-stagger">
-    <PageHeader eyebrow="KomiBright · Search & traffic" title="Google Analytics" description="GA4 traffic and Google Search Console performance, read-only." />
+    <PageHeader eyebrow={g.eyebrow} title={g.title} description={g.description} />
     <div className="mt-5 grid gap-5">
       {configurationError && !connection && (
         <div className="flex items-center gap-2.5 rounded-2xl bg-[var(--cb-warn-soft)] px-4 py-3 text-sm font-medium text-[var(--cb-warn)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--cb-warn)_24%,transparent)]">
@@ -40,7 +41,7 @@ export default async function GoogleAnalyticsPage({ searchParams }: { searchPara
       </CorbelLand>
       {query.connected === "1" && (
         <p role="status" className="text-sm font-medium text-[var(--cb-up)]">
-          Google account connected. Choose KomiBright properties below.
+          {g.connectedNotice}
         </p>
       )}
     </div>
